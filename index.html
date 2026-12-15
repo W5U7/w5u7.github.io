@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#0e1017">
 <meta name="description" content="W5U7 的个人主页。写代码，养一只 AI 桌宠，偶尔也会在球场上挥空。">
 <title>W5U7 — 全栈开发者</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%225%22%20fill%3D%22%230e1017%22%2F%3E%3Cpath%20fill%3D%22%2383efce%22%20fill-rule%3D%22evenodd%22%20d%3D%22M2%203h3v2h2v2h10V5h2V3h3v6h1v9h-2v2h-4v1H7v-1H3v-2H1V9h1zm4%208v4h3v-4zm9%200v4h3v-4zm-4%204v2h2v-2z%22%2F%3E%3C%2Fsvg%3E">
 <style>
 :root{
  color-scheme:dark;
@@ -26,6 +27,40 @@
  --accent-edge:#95cdc0;--dots:#655c5233;--dust:#7975b5;--warm:#c57637;
  --surface:#fffef9;--scene-halo:#a4dbf459;--lamp-halo:#ffd59a63
 }
+/* Early light and the last hour of sun. */
+:root[data-hour=dawn]{
+ --bg:#fcf4eb;--primary:#30223e;--body:#514251;--muted:#735e67;--rule:#ead9ce;
+ --tile:#fffaf4;--lift:#f6e6dc;--surface:#fffaf6;--button:#30223e;
+ --mint:#166a62;--accent-edge:#a4d2bd;--tint:#2e906715;--dust:#906ba1;
+ --scene-halo:#ef9e9650;--lamp-halo:#ffd28e62
+}
+:root[data-hour=dusk]{
+ --bg:#211b30;--primary:#fff5ea;--body:#e3d5e3;--muted:#c2acc9;--rule:#48364f;
+ --tile:#31253e;--lift:#46314e;--surface:#2b2139;--button:#fff1de;--btn-text:#21152d;
+ --mint:#ffbd86;--tint:#ff995119;--accent-edge:#a55757;--dust:#ecadcc;--warm:#ffb27b;
+ --scene-halo:#e56a663d;--lamp-halo:#ff9e462c;--shadow:#120a2660
+}
+:root[data-hour=dusk] .landscape:before{background:radial-gradient(ellipse 50% 45% at 50% 47%,#ffa16da3 0%,#c457815c 56%,transparent)}
+:root[data-hour=dawn] .landscape:before{background:radial-gradient(ellipse 50% 46% at 50% 44%,#ffd094de,#ffa5ab6b 50%,transparent)}
+#lighting{gap:1px;position:relative}
+#lighting .tick{width:11px;height:11px;transition:rotate .18s}
+#lighting[aria-expanded=true] .tick{rotate:180deg}
+#lighting[aria-expanded=true],.clock[aria-expanded=true]{color:var(--mint)}
+.clock{min-height:44px;font:inherit}
+#timePicker{position:fixed;z-index:30;width:min(272px,92vw);border:1px solid var(--rule);background:var(--tile);padding:7px;box-shadow:0 16px 46px var(--shadow);border-radius:16px;animation:enter .16s ease-out;overflow:auto;overscroll-behavior:contain}
+#timePicker button{min-height:46px;width:100%;padding:6px 11px;justify-content:flex-start;gap:12px;border-radius:10px;color:var(--body);font-size:14px;text-align:left}
+#timePicker button:hover{background:var(--lift)}
+#timePicker button[aria-pressed=true]{color:var(--mint);background:var(--tint)}
+#timePicker button:focus-visible{outline-offset:-2px}
+#timePicker canvas{width:42px;height:26px;flex:none;border-radius:5px}
+#timePicker .now{margin-left:auto;font:12px var(--mono)}
+#timePicker .check{margin-left:auto;width:16px;height:16px;visibility:hidden}
+#timePicker [aria-pressed=true] .check{visibility:visible}
+#timePicker button:first-child{font-weight:600;margin-bottom:4px}
+#timePicker button:first-child+button{margin-top:5px}
+#timePicker .sep{height:1px;background:var(--rule);margin-inline:10px}
+#timePicker .watch{width:42px;height:20px;flex:none}
+:root[data-hour=dusk] .glint{fill:#fff7f0}
 *{box-sizing:border-box}
 html{background:var(--bg);color:var(--primary);-webkit-font-smoothing:antialiased}
 body,p,h1,h2,h3,figure,ul,dl,dd{margin:0}
@@ -34,6 +69,8 @@ body,p,h1,h2,h3,figure,ul,dl,dd{margin:0}
 @keyframes change-light{to{--light-radius:var(--light-end)}}
 ::view-transition{pointer-events:none}
 ::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+@keyframes amber-light{0%{filter:none}55%,100%{filter:sepia(.32) saturate(1.08) hue-rotate(-16deg)}}
+:root.crossing::view-transition-old(root){animation:amber-light .78s ease-in both}
 ::view-transition-new(root){
  mask-image:radial-gradient(circle at var(--light-origin),#000 calc(var(--light-radius) - var(--light-edge)),transparent var(--light-radius));
  animation:change-light .78s cubic-bezier(.35,.08,.18,1) both;
@@ -117,7 +154,6 @@ h1{white-space:nowrap;font:700 clamp(42px,5.34vw,70px)/1.11 "Helvetica Neue",Ari
 .marked .hot:is(:hover,:focus-visible)>span{background:#122f32;border-color:#83efce}
 @media(max-width:1080px){.marked #console>span{bottom:auto;top:calc(50% + 14px)}}
 #racketHot>span{left:auto;right:0;transform:none}
-#deskGuide{position:absolute;top:calc(100% - 13px);left:50%;translate:-50% 0;min-height:44px;white-space:nowrap;font-size:13px;gap:7px;color:var(--muted);padding-inline:12px}
 #deskGuide svg{width:18px;height:18px;color:var(--mint)}
 #deskGuide:hover,#deskGuide[aria-pressed=true]{color:var(--mint)}
 /* One project, one entry point */
@@ -315,7 +351,6 @@ dd+dt{margin-top:15px;padding-top:14px;border-top:1px solid var(--rule)}
  .workshop{width:106%}
  .workshop:before{inset:-10% -3% -4%}.workshop:after{inset:-6% -3% -2%;background-size:12px 12px}
  .sparks{display:none}
- #deskGuide{font-size:12px;top:calc(100% - 9px)}
  .workshop .hot{min-height:44px}
  .workshop .hot[href]{width:13%}
  .workshop #racketHot{width:14%}
@@ -454,6 +489,126 @@ dd+dt{margin-top:15px;padding-top:14px;border-top:1px solid var(--rule)}
 #setlist .pill[aria-pressed=true]:after{clip-path:polygon(0 0,33% 0,33% 100%,67% 100%,67% 0,100% 0,100% 100%,0 100%);color:var(--mint)}
 .info{margin-top:10px;color:var(--body);text-align:center;font-size:14px;min-height:24px}
 
+/* Hover light stays attached to the object under the pointer. */
+@media(hover:hover){
+ .workshop .hot:after{content:"";position:absolute;inset:-35%;background:radial-gradient(ellipse at center,var(--glint,#aefdf438),transparent 68%);pointer-events:none;opacity:0;transition:opacity .18s}
+ .workshop .hot:hover:after{opacity:1}
+ .workshop #racketHot:after{inset:-18% -9%}
+ #lamp{--glint:#ffcd7580}
+ #cat{--glint:#ffd19260}
+ #windowHot{--glint:#c8d8ff42}
+ .signature:hover .glint{animation:glint .57s ease-out}
+}
+.glint{fill:var(--primary);opacity:.62;clip-path:polygon(-20% 0,-12% 0,-21% 100%,-29% 100%)}
+@keyframes glint{to{clip-path:polygon(118% 0,126% 0,117% 100%,109% 100%)}}
+.audio.on{border-color:var(--accent-edge)}
+.workshop .hot:is(#racketHot,#lamp,#console){min-width:44px;min-height:44px}
+#pond{outline-offset:1px}
+#map[data-walkable]{cursor:pointer}
+.stage .reply{flex:1 1 14em;text-wrap:pretty}
+.stage .reply [role=status]{display:block;min-height:3.2em;align-content:center}
+@media(max-width:365px){
+ .workshop #racketHot{left:84%}
+}
+/* The desk caption is also the forecast for the island. */
+.desk-tools{position:absolute;top:calc(100% - 13px);left:50%;translate:-50% 0;display:flex;align-items:center;z-index:6;color:var(--muted);font-size:13px;white-space:nowrap}
+.desk-tools button{min-height:44px;gap:7px;padding-inline:12px;border-radius:9px}
+.desk-tools .divide{height:14px;width:1px;background:var(--rule)}
+#forecast{min-width:92px}
+#forecast[aria-expanded=true]{color:var(--mint)}
+#forecast .ico{width:13px;height:13px;transition:rotate .2s}
+#forecast[aria-expanded=true] .ico{rotate:180deg}
+.desk-tools canvas{width:18px;height:18px}
+#weatherList{position:absolute;bottom:calc(100% + 3px);left:50%;translate:-50% 0;display:flex;gap:3px;border-radius:15px;padding:5px;background:var(--tile);box-shadow:0 8px 26px #04091b38;border:1px solid var(--rule);animation:enter .2s ease-out}
+#weatherList button{min-width:74px;padding-inline:10px}
+#weatherList button[aria-pressed=true]{color:var(--mint);background:var(--tint)}
+#weatherList button:focus-visible{outline-offset:-2px}
+#windowHot{min-height:44px}
+.marked .hot:nth-of-type(2)>span{transition-delay:30ms}
+.marked .hot:nth-of-type(3)>span{transition-delay:60ms}
+.marked .hot:nth-of-type(4)>span{transition-delay:90ms}
+.marked .hot:nth-of-type(5)>span{transition-delay:120ms}
+.marked .hot:nth-of-type(6)>span{transition-delay:150ms}
+#pond{position:absolute;translate:-50% -50%;border-radius:50%;min-height:44px;min-width:44px}
+#pond:focus-visible{outline-color:#ffffd7}
+#sky{translate:0 calc(var(--rise,0px) * -.52)}
+#island .trail{translate:0 calc(var(--rise,0px) * .48)}
+@keyframes settle{from{opacity:0;translate:0 9px}}
+.intro,.workshop,.details{animation:settle .46s cubic-bezier(.16,.76,.23,1) backwards}
+.workshop{animation-delay:70ms}
+.details{animation-delay:130ms}
+.feature .art{transition:background-color .22s,border-color .22s}
+.feature:is(:hover,:focus-visible) .art{border-color:var(--accent-edge)}
+#inside button.stage{width:100%;gap:12px;padding:8px 20px;color:var(--body);border:1px solid var(--rule)}
+#inside button.stage:hover{border-color:var(--accent-edge)}
+.stage .reply{position:relative;display:block;text-align:left;line-height:1.6;font-size:14px;max-width:15em;min-width:0}
+.stage .reply small{display:flex;align-items:center;color:var(--mint);gap:7px;font-size:12px;margin-top:9px}
+.stage .reply svg{width:14px;height:14px;flex:none}
+@media(max-width:579px){
+ .desk-tools{font-size:12px;top:calc(100% - 9px)}
+ #forecast{min-width:82px}
+ .desk-tools button{padding-inline:10px}
+ #inside button.stage{padding-inline:10px;gap:6px;height:148px}
+ .stage canvas{width:clamp(76px,24vw,110px);flex:none}
+ .stage .reply{font-size:13px}
+ .stage .reply small{font-size:11px;gap:4px}
+}
+@media(max-width:375px){
+ #weatherList button{padding-inline:8px;min-width:72px;gap:5px}
+ .workshop .hot>span,.marked .hot>span{padding-inline:5px}
+}
+/* One still frame. The preview and the download use the same PNG. */
+#panel.printing{width:min(94vw,660px);max-height:95dvh}
+#panel.printing.portrait{width:min(94vw,465px)}
+.printing #content{padding:clamp(12px,2.2vw,23px);display:grid;grid-template-columns:minmax(0,1fr);gap:16px;justify-items:stretch}
+.post-preview{width:auto;height:auto;max-height:54dvh;max-width:100%;display:block;margin:auto;box-shadow:0 6px 22px var(--shadow);border-radius:2px;animation:print-in .28s ease-out}
+@keyframes print-in{from{opacity:.35;translate:0 6px}}
+.printing .actions{margin:0;justify-content:flex-end;gap:10px}
+.post-note{background:var(--bg);color:var(--primary);width:100%;min-width:0;font:inherit;line-height:1.5;min-height:46px;border:1px solid var(--rule);padding:9px 14px;border-radius:10px}
+.post-note::placeholder{color:var(--muted)}
+#saveCard:hover{color:var(--bg);filter:brightness(1.05)}
+.printing .link .ico{width:17px;height:17px}
+@media(max-width:820px){
+ .trail{gap:12px}
+ .trail button{gap:5px;font-size:13px}
+}
+@media(max-width:730px){
+ .trail{flex-wrap:wrap;gap:0 14px}
+ .trail:before{display:none}
+ .trail .walk-note{width:100%}
+ .trail button:not(.walk-note){padding-inline:5px}
+}
+@media(max-width:440px){
+ .printing #content{gap:12px}
+ .post-note{font-size:16px}
+ .printing .actions{justify-content:stretch}
+ .printing .link{padding-inline:8px;flex:1}
+}
+@media(max-width:365px){
+ .trail{gap:0 7px}
+ .trail button:not(.walk-note){padding-inline:3px}
+ .trail canvas{width:19px;height:19px}
+ .trail button{font-size:12px}
+}
+/* The city moves behind a stationary cutout in the window frame. */
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+ :root:not(.still) .workshop :is(#view,#room,#weather,.sparks),:root:not(.still) #sky,:root:not(.still) #skyline{transition:translate .42s cubic-bezier(.16,.72,.28,1)}
+ :root:not(.still) #view{translate:calc(var(--look-x,0) * -.4%) calc(var(--look-y,0) * -.5%)}
+ :root:not(.still) :is(#room,#weather){translate:calc(var(--look-x,0) * .28%) calc(var(--look-y,0) * .24%)}
+ :root:not(.still) .sparks{translate:calc(var(--look-x,0) * 9px) calc(var(--look-y,0) * 7px)}
+ :root:not(.still) #sky{translate:calc(var(--look-x,0) * -9px) calc(var(--rise,0px) * -.52 - var(--look-y,0) * 5px)}
+ :root:not(.still) #skyline{translate:calc(var(--look-x,0) * -7px) 0}
+}
+@media(prefers-reduced-motion:no-preference){
+ :root:not(.still) dialog:not(.badminton)[open]{animation:unfold .24s cubic-bezier(.17,.8,.25,1)}
+ :root:not(.still) dialog:not(.badminton)[open]::backdrop{animation:dim .22s ease-out}
+ :root:not(.still) dialog[open].leaving{animation:fold .13s ease-in both}
+ :root:not(.still) dialog[open].leaving::backdrop{animation:undim .13s ease-in both}
+}
+@keyframes dim{from{opacity:0}}
+@keyframes unfold{from{opacity:0;transform:translate(var(--from-x,0px),var(--from-y,8px)) scale(.95)}}
+@keyframes fold{to{opacity:0;transform:translate(var(--from-x,0px),var(--from-y,8px)) scale(.95)}}
+@keyframes undim{to{opacity:0}}
 </style>
 </head>
 
@@ -466,6 +621,7 @@ dd+dt{margin-top:15px;padding-top:14px;border-top:1px solid var(--rule)}
   <symbol id="gh" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .8a11.4 11.4 0 0 0-3.61 22.22c.57.1.78-.25.78-.55l-.02-2.15c-3.17.69-3.84-1.35-3.84-1.35-.52-1.31-1.27-1.66-1.27-1.66-1.03-.71.08-.69.08-.69 1.14.08 1.74 1.17 1.74 1.17 1.02 1.74 2.67 1.24 3.32.95.1-.74.4-1.24.73-1.53-2.53-.29-5.19-1.27-5.19-5.64 0-1.24.44-2.26 1.17-3.06-.12-.29-.51-1.45.11-3.02 0 0 .95-.3 3.13 1.17a10.9 10.9 0 0 1 5.7 0c2.17-1.47 3.13-1.17 3.13-1.17.62 1.57.23 2.73.11 3.02.73.8 1.16 1.82 1.16 3.06 0 4.38-2.67 5.35-5.21 5.63.41.35.78 1.05.78 2.12l-.01 3.15c0 .3.2.66.78.55A11.4 11.4 0 0 0 12 .8Z"/></symbol>
   <symbol id="up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
   <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="horizon" viewBox="0 0 24 24"><path d="M1 17h22M5 21h14M6 16a6 6 0 0 1 12 0M12 2v4M3 6l3 3m15-3-3 3M1 12h2m18 0h2"/></symbol>
   <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2 2m11.6 11.6 2 2M4.2 19.8l2-2M17.8 6.2l2-2"/></symbol>
   <symbol id="moon" viewBox="0 0 24 24"><path d="M21 14A9 9 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z"/></symbol>
   <symbol id="play" viewBox="0 0 24 24"><path d="M6 3v18l15-9Z"/></symbol>
@@ -482,7 +638,7 @@ dd+dt{margin-top:15px;padding-top:14px;border-top:1px solid var(--rule)}
    <button type="button" data-open="stack" data-en="Stack">技术栈</button>
    <div class="flex tools">
     <button id="language" aria-label="Switch to English">EN</button>
-    <button id="lighting" aria-label="切换为浅色"><svg class="ico"><use href="#sun"/></svg></button>
+    <button id="lighting" aria-expanded="false" aria-controls="timePicker"><svg class="ico current" aria-hidden="true"><use href="#sun"/></svg><svg class="ico tick" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
    </div>
   </nav>
 </header>
@@ -492,7 +648,8 @@ dd+dt{margin-top:15px;padding-top:14px;border-top:1px solid var(--rule)}
    <div class="intro">
     <p class="status"><i aria-hidden="true"></i>FULL-STACK DEVELOPER</p>
     <h1 lang="en">Hi, I’m <span class="signature"><span class="sr-only">W5U7.</span><svg viewBox="0 0 39 9" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
-     <path d="M0 0h2v6h1V5h1V4h1v1h1v1h1V0h2v7H8v2H6V8H5V7H4v1H3v1H1V7H0zM11 0h7v2h-5v1h4v1h1v4h-1v1h-6V7h5V5h-5zM20 0h2v7h3V0h2v8h-1v1h-5V8h-1zM29 0h7v4h-1v1h-1v2h-1v2h-2V6h1V4h1V3h1V2h-5zM37 7h2v2h-2z"/>
+     <path id="wordmark" d="M0 0h2v6h1V5h1V4h1v1h1v1h1V0h2v7H8v2H6V8H5V7H4v1H3v1H1V7H0zM11 0h7v2h-5v1h4v1h1v4h-1v1h-6V7h5V5h-5zM20 0h2v7h3V0h2v8h-1v1h-5V8h-1zM29 0h7v4h-1v1h-1v2h-1v2h-2V6h1V4h1V3h1V2h-5zM37 7h2v2h-2z"/>
+     <use href="#wordmark" class="glint"/>
     </svg></span></h1>
     <p class="bio" data-en="I write code and build a little AI desktop pet. After work, I play badminton. Sometimes I even hit the shuttle.">写代码，养一只 AI 桌宠。<br>下班打羽毛球，偶尔也会挥空。</p>
     <div class="cta">
@@ -504,6 +661,7 @@ dd+dt{margin-top:15px;padding-top:14px;border-top:1px solid var(--rule)}
     </div>
    </div>
    <figure class="workshop">
+    <canvas width="272" height="184" id="view" aria-hidden="true"></canvas>
     <canvas width="272" height="184" id="room" role="img" aria-label="深夜工作室，窗外的城市亮着灯，一只猫睡在键盘旁。"></canvas>
     <canvas width="272" height="184" id="weather" aria-hidden="true"></canvas>
     <svg aria-hidden="true" class="sparks" viewBox="0 0 364 238" fill="currentColor" shape-rendering="crispEdges">
@@ -511,10 +669,20 @@ dd+dt{margin-top:15px;padding-top:14px;border-top:1px solid var(--rule)}
      <path class="gold" d="M48 44h1v3h3v1h-3v3h-1v-3h-3v-1h3zM334 147h2v2h-2zM163 12h1v1h-1zM311 26h1v1h-1z"/>
      <path class="ice" d="M25 83h1v1h-1zM55 195h1v1h-1zM272 16h1v2h2v1h-2v2h-1v-2h-2v-1h2zM348 122h1v1h-1z"/>
     </svg>
-    <button id="deskGuide" aria-pressed="false" aria-controls="lamp screen racketHot cat console">
+    <div class="desk-tools">
+    <button id="deskGuide" aria-pressed="false" aria-controls="windowHot lamp screen racketHot cat console">
      <svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true" shape-rendering="crispEdges"><path d="M2 2h2v2H2zm5-2h2v4H7zM0 7h4v2H0zm12-4h2v2h-2zm-6 3h3v1h2v1h2v1h2v1h2v1h-5v1h1v1h1v1h1v1h1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1H9v2H8v2H7v1H6z"/></svg>
      <span data-en="Explore the desk">探索书桌</span>
     </button>
+    <span class="divide" aria-hidden="true"></span>
+    <button id="forecast" aria-expanded="false" aria-controls="weatherList"><canvas aria-hidden="true"></canvas><span></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
+    <div id="weatherList" hidden role="group">
+     <button data-sky="clear"><canvas aria-hidden="true"></canvas><span data-en="Clear">晴朗</span></button>
+     <button data-sky="rain"><canvas aria-hidden="true"></canvas><span data-en="Rain">小雨</span></button>
+     <button data-sky="snow"><canvas aria-hidden="true"></canvas><span data-en="Snow">飘雪</span></button>
+    </div>
+    </div>
+    <button id="windowHot" class="hot" aria-controls="weatherList" aria-expanded="false" style="--x:38%;--y:13%;--w:40%;--h:19%"><span data-en="Weather">换天气</span></button>
     <button id="lamp" class="hot" style="--x:14%;--y:35%;--w:11%;--h:20%"><span data-en="Lights">切换昼夜</span></button>
     <button id="screen" data-open="stack" class="hot" style="--x:25%;--y:36%;--w:30%;--h:30%"><span data-en="Tech stack">技术栈</span></button>
     <button id="racketHot" data-open="racket" class="hot" style="--x:85%;--y:31%;--w:11%;--h:28%"><span data-en="Play">打一球</span></button>
@@ -540,6 +708,7 @@ dd+dt{margin-top:15px;padding-top:14px;border-top:1px solid var(--rule)}
        <canvas id="land" aria-hidden="true"></canvas>
        <canvas id="living" aria-hidden="true"></canvas>
        <button class="hot" data-isle="cabin" id="hut"><span data-en="Inside the cabin">我的小屋</span></button>
+       <button id="pond" aria-label="池塘里的鱼"></button>
        <button class="hot" data-isle="pet" id="pet"><span data-en="Pet Sprout">摸摸芽团</span></button>
      </div>
      <canvas id="rain" aria-hidden="true"></canvas>
@@ -548,6 +717,7 @@ dd+dt{margin-top:15px;padding-top:14px;border-top:1px solid var(--rule)}
     <button class="walk-note" data-isle="help"><span data-en="Tap the grass to walk with Sprout.">点点草地，带芽团散个步。</span><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.6"/></svg></button>
     <button data-isle="cabin"><canvas data-pic="house" aria-hidden="true"></canvas><span data-en="Cabin">小屋</span></button>
     <button data-isle="pet"><canvas data-pic="pet" aria-hidden="true"></canvas><span data-en="Sprout">芽团</span></button>
+    <button data-isle="postcard" id="shutter"><canvas data-pic="camera" aria-hidden="true"></canvas><span data-en="Postcard">明信片</span></button>
    </div>
 <dialog id="panel" aria-labelledby="panel-title">
   <div class="titlebar"><button class="previous" aria-label="返回" hidden><svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button><canvas aria-hidden="true" data-pic="book"></canvas><h2 id="panel-title"></h2><button class="exit" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
@@ -559,9 +729,10 @@ dd+dt{margin-top:15px;padding-top:14px;border-top:1px solid var(--rule)}
 <footer>
  <span>© <span id="year">2026</span> W5U7</span>
  <a class="back" href="#studio"><span data-en="Back to top">回到顶部</span><svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></a>
- <span class="clock"><svg class="ico" aria-hidden="true"><use href="#clock"/></svg><time></time> <span class="tz">UTC+8</span></span>
+ <button class="clock" aria-controls="timePicker" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#clock"/></svg><time></time> <span class="tz"></span></button>
 </footer>
 </div>
+<div hidden id="timePicker" role="group"></div>
 <dialog aria-labelledby="dialogTitle">
  <div class="modal-top"><h2 id="dialogTitle"></h2><button class="close" aria-label="关闭"><svg class="ico"><path d="m5 5 14 14M5 19 19 5"/></svg></button></div>
  <div id="inside"></div>
@@ -574,6 +745,7 @@ const {sin,cos,round,sqrt,floor,abs,min,max}=Math
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
 const motionOff=()=>reduce.matches||document.documentElement.classList.contains('still')
 let day=false,awake=false,english=false
+let outside='clear'
 
 
 // All artwork is drawn on integer grids. Change the seed to move stars and foliage.
@@ -639,6 +811,77 @@ function studio(canvas,w,h,seed=19) {
 
 
 /* Each illustration is rasterized on an integer pixel grid. */
+const city=studio($('#view'),272,184),buildings=studio(document.createElement('canvas'),272,184)
+function cityLife(ms){
+ const {c,rect:r,glow}=city
+ c.clearRect(0,0,272,184)
+ c.drawImage(buildings.c.canvas,0,0)
+ if(!ms)return
+ c.save();c.beginPath();c.rect(96,22,128,85);c.clip()
+ if(!day){
+   for(let j=0;j<10;j++){
+     const x=166+(j*13)%49,y=68+(j*23)%32
+     const b=sin(ms*.00048+j*6.9)
+     if(b>.36){c.globalAlpha=min(1,(b-.36)*2);r(x,y,2,1,'#ffdd9e');if(j%3===0)glow(x,y,3,'#ffa36b85')}
+   }
+   c.globalAlpha=1
+ }
+ // A short train crosses the lit gap between apartment blocks.
+ const time=(ms+1350)%27000
+ r(96,87,128,1,day?'#46557599':'#191d39a6')
+ r(96,88,128,1,day?'#6b727b77':'#9872a585')
+ if(time>=4000&&time<=10200){
+   const x=round(74+(time-4000)*.036)
+   for(let i=0;i<4;i++){
+     const a=x-i*19
+     r(a,82,18,5,'#30294b');r(a+1,82,16,4,day?'#f5d9b6':'#e89983')
+     r(a,85,18,1,'#a14868')
+     for(let j=0;j<4;j++)r(a+2+4*j,83,2,2,day?'#596080':'#fff1b4')
+   }
+   r(x+17,83,1,2,'#fffacd');glow(x+18,84,4,'#ffcd6e9c')
+ }
+ c.restore()
+}
+let rubs=0,lastRub=-Infinity,pounce=-Infinity
+function catLife(ms){
+ const {c,rect:r,sprite,oval}=anim
+ const age=performance.now()-pounce
+ const visit=age<4150
+ const blend=visit?(motionOff()?1:max(0,min(1,age/490,(4150-age)/490))):0
+ const a=blend*blend*(3-2*blend),leap=round(17*sin(Math.PI*a))
+ const x=167-round(80*a),y=116+round(5*a)-leap
+ const blink=ms&&ms%16800>15400&&ms%16800<16300
+ const stretch=ms&&ms%16800>14900&&ms%16800<16200
+ const hand=stretch?round(5*sin((ms%16800-14900)*Math.PI/1300)):0
+ const ear=ms&&ms%7900>7540?1:0
+ const sway=ms?round(2*sin(ms*.005)):0
+ oval(x+21,y+20+leap,23-round(leap*.4),3,'#39224298')
+ // A curled tail and two reaching paws have their own silhouettes.
+ if(ms&&(awake||visit||ms%10300>8300)){
+   for(let i=0;i<10;i++){
+     const xx=x+37+round(5*sin(i*.26))+round(i*sway*.16),yy=y+14-i
+     r(xx-1,yy-1,5,4,'#38243a')
+   }
+   for(let i=0;i<10;i++){
+     const xx=x+37+round(5*sin(i*.26))+round(i*sway*.16)
+     r(xx,y+14-i,3,2,i>7?'#fff5c9':i%5<2?'#ea8247':'#ffb974')
+   }
+ }
+ drawCat({sprite},x,y,awake||visit||blink)
+ if(ear){r(x+4,y,2,1,'#33203a');r(x+4,y+1,2,1,'#f9ba8c')}
+ if(hand){
+   for(const u of [2,14]){r(x+u-hand,y+16,hand+4,3,'#442746');r(x+u-hand+1,y+16,hand+4,2,'#fff5ce')}
+ }
+ if(visit&&a>.98){
+   r(77,77,41,36,'#142238')
+   sprite(91,85,['..oo...oo..','.owwo.owwo.','.oooo.oooo.','..oo...oo..','o....o....o','oo..ooo..oo','oo.ooooo.oo','..oowoooo..','.oowoooooo.','.ooooooooo.','..ooo.ooo..'],{o:'#ffc28b',w:'#ffeeda'})
+   for(let i=0;i<min(8,1+floor(age/280));i++)r(82+i*4,103,2,1,'#96edce')
+ }
+ if(awake||visit)sprite(x+14,y-14-round(sin(ms/250)),['.rr.rr.','rprrrrr','rrrrrrr','.rrrrr.','..rrr..','...r...'],{r:'#ff7396',p:'#ffafab'})
+ const target=$('#cat')
+ if(visit)target.style.left=(x-3)*100/272+'%'
+ else if(target.style.left)target.style.removeProperty('left')
+}
 function drawRoom(){
  const {c,rect:r,line:l,poly:p,disc,oval,fade,glow,star,sprite,R,rnd,pick}=studio($('#room'),272,184,7235)
  const ink=day?'#422d32':'#10101d',wall=day?'#dfb98e':'#232134'
@@ -659,39 +902,39 @@ function drawRoom(){
  if(day){
    // Reflected light on the wall and a pair of sunbeams from the window.
    fade(26,94,['#b476413d','#fff0bb5a'],29,209)
-   p([[88,46],[88,66],[48,120],[32,120]],'#fff2b666')
-   p([[88,73],[88,80],[58,120],[53,120]],'#ffefb75c')
+   p([[88,46],[88,66],[48,120],[32,120]],outside==='clear'?'#fff2b666':'#dcf1ff24')
+   p([[88,73],[88,80],[58,120],[53,120]],outside==='clear'?'#ffefb75c':'#eef2ff1a')
    p([[28,52],[84,52],[76,60],[28,60]],'#874d3530')
  }else fade(26,94,['#2c265f11','#fb93682a'],29,212)
  r(90,10,143,109,darkBeam)
  // Sky and depth layers behind the window
- const colors=day?['#529fdb','#87d2f6','#c2ecff','#ffebb7','#ffd697']:['#171844','#343176','#6758b1','#cd79bc','#ffac94']
+ const colors=phaseSky[phase]
  fade(17,86,colors,95,132)
- glow(175,87,46,day?'#fffed7a7':'#ff93a333')
+ glow(175,77,48,dusk?'#ff8734b0':dawn?'#fff7ae93':day?'#fffed7a7':'#ff93a333')
  for(let i=0;i<115;i++){
    const x=R(96,225),y=R(19,74)
    if(!day)r(x,y,1,1,pick(['#94a0f4','#b1bbfa','#fcd6dd','#787fdc']))
  }
  for(let j=0;j<30;j++){
    const x=R(91,206),y=R(43,75)
-   r(x,y,R(7,21),1,day?'#fffbe594':'#f9acf544')
+   r(x,y,R(7,21),1,dusk?'#ffcf8bb5':day?'#fffbe594':'#f9acf544')
    if(j%3===0)r(x+4,y-2,R(3,14),2,day?'#e2f0ff75':'#edbbff2a')
  }
- const moon=day?'#fff9c9':'#fff1b9'
- glow(186,37,20,day?'#fffadddc':'#ffee9748')
+ const moon=dusk?'#ffe899':day?'#fff9c9':'#fff1b9',orbY=dusk||dawn?43:37
+ glow(186,orbY,24,dusk?'#ff8a38df':day?'#fffadddc':'#ffee9748')
  for(let j=-8;j<=8;j++){
    const b=round(sqrt(64-j*j))
-   for(let i=-b;i<=b;i++)if(day||(i-4)**2+(j+3)**2>=57)r(186+i,37+j,1,1,moon)
+   for(let i=-b;i<=b;i++)if(day||dusk||(i-4)**2+(j+3)**2>=57)r(186+i,orbY+j,1,1,moon)
  }
- if(!day){
+ if(dusk||dawn){r(166,46,20,1,'#ffd899');r(188,43,21,1,'#fff6ce90');r(130,37,17,1,'#ffc9959b')}
+ if(!day&&!dusk){
    for(let [x,y] of [[112,37],[145,45],[207,49],[168,33],[193,25],[137,30]])star(x,y,1,'#fff9d5')
-   l(156,44,164,40,'#f3d4fa');l(164,40,170,37,'#a496e5')
  }
  for(let i=0;i<3;i++){
    let x=94
    while(x<224){
      const w=R(4,10)+i*2,y=R(57,75)+11*i
-     const col=(day?['#9dbdcb','#729eb8','#497796']:['#73528c','#423675','#282556'])[i]
+     const col=(dusk?['#bb656e','#854d77','#412e5c']:dawn?['#e79f91','#b48294','#786482']:day?['#9dbdcb','#729eb8','#497796']:['#73528c','#423675','#282556'])[i]
      r(x,y,w,112-y,col);r(x+w-2,y,2,112-y,day?'#25466244':'#170f3738');if(day)r(x,y,1,112-y,'#fff5d691')
      if(rnd()>.6)r(x+3,y-3,3,4,col)
      if(rnd()>.76){r(x+2,y-8,1,8,col);r(x+2,y-9,1,1,'#ffa78c')}
@@ -708,13 +951,15 @@ function drawRoom(){
    for(let i=0;i<10;i++){r(x+2,y+9+i*4,4,1,day?'#a9d9e8':'#b991e5');r(x+8,y+8+i*4,2,2,pick(day?['#ffe7b0','#91c1de','#608fa4']:['#f4bc93','#817cd1','#353469']))}
  }
  tower(125,54,day?'#608aa4':'#494184');tower(196,53,day?'#46758c':'#39316f')
- // Window lights, reflections and fine rain.
+ if(dusk||dawn)fade(55,51,[dusk?'#ff8d4433':'#feb0603d','#ff984400'],96,124)
+ // Window lights, reflections and sky.
  for(let y=86;y<108;y+=4)r(146,y,6,1,'#ffceb3a6')
  for(let x=98;x<=220;x+=R(11,24))l(x,21,x-11,64,day?'#fafdfd19':'#e4ebff0a',R(2,6))
- for(let j=0;j<52;j++){
-   let x=R(101,221),y=R(21,101)
-   if(!day)l(x,y,x-1,y+R(2,4),'#d2f0ff5f')
- }
+  // Keep the scenery seed independent of the animated weather.
+  for(let i=0;i<52*(day?2:3);i++)rnd()
+ buildings.c.clearRect(0,0,272,184)
+ buildings.c.drawImage(c.canvas,95,21,130,88,95,21,130,88)
+ c.clearRect(97,26,123,80)
  r(88,11,9,108,darkBeam);r(91,16,2,102,beam);r(96,18,1,88,day?'#f0ba7c':'#ac73ac')
  for(let x of [157,220]){
    r(x,12,7,98,darkBeam);r(x+6,15,1,94,day?'#e2ac6e':'#825273');r(x+1,15,1,94,day?'#b37a56':'#342740')
@@ -822,8 +1067,8 @@ function drawRoom(){
  r(21,143,204,1,'#f4a169');r(19,145,163,1,'#a2614e')
  r(16,139,239,3,day?'#a45c3063':'#713d4c75')
  if(day){
-   p([[139,120],[179,120],[150,142],[108,142]],'#ffe5a951')
-   p([[185,120],[203,120],[177,142],[156,142]],'#fff1be4e')
+   p([[139,120],[179,120],[150,142],[108,142]],outside==='clear'?'#ffe5a951':'#d5e9fc1c')
+   p([[185,120],[203,120],[177,142],[156,142]],outside==='clear'?'#fff1be4e':'#e6eff916')
  }else glow(151,116,64,'#bd7ad94a')
  // Right speaker, hi-fi and headphones
  box(150,104,13,23,'#262035')
@@ -900,9 +1145,6 @@ function drawRoom(){
  sprite(55,126,['.gg.gg.','ggggggg','.ggggg.','..ggg..','...g...'],{g:'#ad5250'})
  r(214,133,25,7,ink);r(214,133,25,3,'#624b7c');r(216,136,21,2,'#dc8881')
  drawConsole({rect:r,sprite},215,114)
- // A sleepy studio cat.
- oval(188,136,23,4,'#39224298')
- drawCat({sprite},167,116,awake)
  if(!day){
    const ground=c.createLinearGradient(0,141,0,175)
    ground.addColorStop(0,'#000000');ground.addColorStop(.32,'#000000f6');ground.addColorStop(1,'#00000000')
@@ -940,30 +1182,78 @@ function drawCat({sprite},x,y,wake){
   '..######......######......#############....'
  ],d)
 }
+// Clip the outdoor layer to the panes, behind the monitor and the plant.
+function paneWeather(ms){
+ const {c,rect:r,line:l,star,sprite}=anim
+ c.save();c.beginPath()
+ for(const pane of [[98,26,59,23],[164,26,55,23],[98,54,59,12],[150,66,7,36],[164,54,55,25],[164,79,34,21]])c.rect(...pane)
+ c.clip()
+ if(outside==='clear'){
+   if(ms&&(day||dusk)){
+     const x=(ms*.017)%287+85
+     for(let j=0;j<3;j++){
+       const y=36+5*sin(ms*.001+j)+j*4,k=x-11*j
+       l(k-3,y-1,k,y+1,'#354967');l(k,y+1,k+3,y+(sin(ms*.009+j)>0?1:-2),'#354967')
+     }
+   }else if(ms){
+     const a=(ms%11200)/1150
+     if(a<1){
+       const x=178-72*a,y=23+28*a
+       c.globalAlpha=sin(a*Math.PI)
+       l(x,y,x+19,y-7,'#c0beff90');l(x,y,x+9,y-3,'#faeafe');star(x,y,1,'#fffbd3')
+     }
+   }
+ }else{
+   const snow=outside==='snow'
+   r(96,25,125,79,snow?(day?'#afd7ff70':'#6975ac42'):(day?'#23355b68':'#1318435c'))
+   for(const [x,y] of [[167,41],[181,37],[124,30]]){
+     const tint=snow?'#d4e4ff75':day?'#8093aecc':'#464974d4'
+     r(x,y,30,3,tint);r(x+6,y-3,17,3,tint);r(x+9,y-5,9,2,tint)
+   }
+   for(let i=0;i<(snow?98:77);i++){
+     const y=20+(i*37.2+ms*(snow?.011+i%3*.004:.061+i%3*.009))%86
+     const x=94+(i*69.33+130+(snow?sin(i+ms*.002)*4:-.22*y))%128
+     if(snow){
+       if(i%13===0)star(x,y,1,'#ffffff')
+       else r(x,y,i%4?1:2,i%4?1:2,i%3?'#fff':'#e3eeffc9')
+     }else l(x,y,x-1,y+3+i%4,i%3?'#d1e8ff85':'#e2f8ffcc')
+   }
+ }
+ c.restore()
+ if(!music)return
+ const pulse=ms?(ctx.currentTime-beatTime)/tracks[track].beat+beatNo:1
+ r(120,77,23,36,'#101a30')
+ for(let i=0;i<7;i++){
+   const h=2+round(7*abs(sin(pulse*Math.PI*.5+i*.8)*cos(pulse*Math.PI*.25-i*.2)))
+   for(let j=0;j<h;j++)r(122+i*3,103-j*2,2,1,j>5?'#ffca92':'#71f6cc')
+ }
+ if(ms){
+   const a=(ms%3000)/3000
+   c.globalAlpha=sin(a*Math.PI)
+   sprite(153+sin(a*6)*3,98-a*13,['..aaa','..a.a','..a..','aaa..','aa...'],{a:'#b4ffdf'})
+   c.globalAlpha=1
+ }
+}
 function roomMotion(ms){
  const {c,rect:r,line:l,sprite}=anim
  c.clearRect(0,0,272,184)
- if(!day){
-   for(let n=0;n<34;n++){
-     let x=(117+n*67)%119+99,y=(ms*.019+37*n)%77+26
-     if(abs(x-160)>5&&abs(y-49)>4&&(x>153||y<63))l(x,y,x-1,y+4,'#dbdeff57')
-   }
- }
+ cityLife(ms)
+ paneWeather(ms)
  for(let j=0;j<11;j++){
    let y=(j*1.7+ms*.006)%17
    c.globalAlpha=.65*(1-y/17)
    r(59+sin(y*.34+ms*.002)*2,119-y,2,2,'#ffefc8')
  }
  c.globalAlpha=1
- if(ms%1600>890)r(137,105,2,3,'#78e7c5')
- if(awake)sprite(181,102-round(sin(ms/250)),['.rr.rr.','rprrrrr','rrrrrrr','.rrrrr.','..rrr..','...r...'],{r:'#ff7396',p:'#ffafab'})
+ if(!music&&ms%1600>890)r(137,105,2,3,'#78e7c5')
+ catLife(ms)
 }
 
 
 // The project strip shares the studio's skyline and light.
 function drawSkyline(){
  const {rect,star,R,pick}=studio($('#skyline'),220,60,127)
- const palette=day?['#eaf1f3','#dfe9ec','#c6d9dc','#b5cdd0']:['#202535','#252d41','#293950','#213145']
+ const palette=dusk?['#4d304e','#61405c','#835269','#6d404e']:dawn?['#f5d7c7','#ebbead','#deafb4','#dca29b']:day?['#eaf1f3','#dfe9ec','#c6d9dc','#b5cdd0']:['#202535','#252d41','#293950','#213145']
  for(let n=0;n<34;n++){
    const x=R(3,216),y=R(6,40)
    star(x,y,n%11===0?1:0,day?'#87b1b9':'#708399')
@@ -985,7 +1275,7 @@ function drawSkyline(){
  }
 }
 
-function paintTile(el,kind){
+function paintTile(el,kind,look=0,happy=false){
  const {rect:r,line:l,disc,oval,star,sprite}=studio(el,40,40,35)
  const k='#141322',s='#fff6dc',u='#c0d0ef'
  if(kind==='racket'){
@@ -1005,11 +1295,14 @@ function paintTile(el,kind){
     r(8,10,24,16,k);r(7,12,26,13,k);r(10,9,20,18,k)
     r(10,10,20,16,'#a9a8bf');r(8,12,24,12,'#d1d3e4');r(10,11,19,11,'#fffdf1');r(11,10,16,2,s)
     r(10,14,20,9,'#28283a');r(11,13,18,10,'#28283a');r(12,14,15,1,'#3f4863')
-    for(let x of [15,23]){r(x,16,2,4,'#75ffdc');r(x-1,21,4,1,'#4cb39c')}
+    for(let x of [15,23]){
+      if(happy){r(x-1,17,4,2,'#75ffdc');r(x,16,2,1,'#75ffdc');r(x-1,21,4,1,'#fa89ab')}
+      else{r(x+look,16,2,4,'#75ffdc');r(x-1+look,21,4,1,'#4cb39c')}
+    }
     for(let x of [6,31]){r(x,16,3,6,'#189786');r(x,16,2,5,'#68e5bf')}
     r(14,26,12,7,'#9398b4');r(15,26,9,5,'#fcf6e6');r(18,28,4,2,'#3dbd9f')
     r(14,32,4,2,'#727b91');r(22,32,4,2,'#727b91');r(11,27,3,5,'#c7c3da');r(26,27,3,5,'#a8abbf')
-    star(32,8,1,'#f9cb75')
+    if(happy)sprite(29,2,['.rr.rr.','rwrrrrr','rrrrrrr','.rrrrr.','..rrr..','...r...'],{r:'#fa7193',w:'#ffb6ab'});else star(32,8,1,'#f9cb75')
  }
 }
 
@@ -1043,15 +1336,16 @@ function schedule(){
 }
 function stopMusic(){
  clearInterval(ticker)
+ if(music&&beatTime-ctx.currentTime>tracks[track].beat)beatNo=(beatNo+31)%32
  if(bus){const old=bus;old.gain.setTargetAtTime(0,ctx.currentTime,.02);setTimeout(()=>old.disconnect(),160);bus=null}
  music=false;soundUI()
 }
 function playMusic(n){
  if(!unlockAudio())return
  if(bus)stopMusic()
- track=n
+ if(track!==n){track=n;beatNo=0;remember()}
  bus=ctx.createGain();bus.connect(ctx.destination)
- beatNo=0;beatTime=ctx.currentTime+.05;music=true;schedule();ticker=setInterval(schedule,105)
+ beatTime=ctx.currentTime+.05;music=true;schedule();ticker=setInterval(schedule,105)
  isle?.heard()
 
  soundUI()
@@ -1063,9 +1357,10 @@ function soundUI(){
  $('#trackName').textContent=tracks[track].name
  label($('#song'),(music?t('暂停','Pause'):t('播放','Play'))+' '+tracks[track].name)
  label($('#skip'),t('下一首','Next track'))
+ if(motionOff())roomMotion(0)
 }
 $('#song').onclick=()=>music?stopMusic():playMusic(track)
-$('#skip').onclick=()=>{track=(track+1)%tracks.length;if(music)playMusic(track);else soundUI()}
+$('#skip').onclick=()=>{const n=(track+1)%tracks.length;if(music)playMusic(n);else{track=n;beatNo=0;remember();soundUI()}}
 window.addEventListener('pagehide',stopMusic)
 $('.wave').innerHTML=[5,9,16,10,6,13,18,10,6].map((h,i)=>'<i style="--h:'+h+'px;--d:-'+i*.18+'s"></i>').join('')
 
@@ -1073,12 +1368,107 @@ $('.wave').innerHTML=[5,9,16,10,6,13,18,10,6].map((h,i)=>'<i style="--h:'+h+'px;
 const t=(zh,en)=>english?en:zh
 const dialog=$('dialog[aria-labelledby=dialogTitle]'),area=$('#inside'),anim=studio($('#weather'),272,184),storage='w5u7.studio.1'
 let timeout,doze,badminton=null
+// Local civil time, independent of network access or location permissions.
+const passes=['auto','dawn','day','dusk','night']
+const phaseSky={
+ dawn:['#9988c6','#efafba','#ffdb9d','#ffefb5','#e49293'],
+ day:['#529fdb','#87d2f6','#c2ecff','#ffebb7','#ffd697'],
+ dusk:['#59437f','#bd597e','#ff9068','#ffce79','#fc8d7d'],
+ night:['#171844','#343176','#6758b1','#cd79bc','#ffac94']
+}
+const two=n=>String(n).padStart(2,'0')
+const localTime=d=>two(d.getHours())+':'+two(d.getMinutes())
+function byHour(d=new Date()){
+ const h=d.getHours()
+ return h<5?'night':h<8?'dawn':h<17?'day':h<19?'dusk':'night'
+}
+let lightMode='auto',phase,dawn,dusk
+function setPalette(name){
+ phase=name;dawn=name==='dawn';dusk=name==='dusk'
+ day=name==='day'||dawn
+ document.documentElement.dataset.hour=name
+}
+const phaseLabel=k=>({auto:t('跟随本地时间','Local time'),dawn:t('清晨','Dawn'),day:t('白天','Day'),dusk:t('黄昏','Dusk'),night:t('夜晚','Night')})[k]
+const timePicker=$('#timePicker'),clockButtons=[$('#lighting'),$('.clock')]
+let timeOpener
+function tinySky(el,k){
+ const {rect,fade,disc,star}=studio(el,42,26,8)
+ fade(0,26,phaseSky[k])
+ const y=k==='dawn'||k==='dusk'?14:8
+ disc(28,y,4,k==='dusk'?'#ffe5a4':'#fffbd7')
+ if(k==='night'){disc(26,y-2,4,'#292961');star(11,7,1,'#fff2ba');star(35,13,0,'#91fce9')}
+ else{rect(3,13,14,1,'#ffffff9d');rect(9,12,5,1,'#ffffffbc')}
+ for(let i=0;i<14;i++){
+   const h=4+round(5*abs(cos(i*11))+(i%3===1?3:0))
+   rect(i*3,26-h,3,h,{night:'#22214b',dusk:'#663760',day:'#5588a8',dawn:'#9b728c'}[k])
+   if(i%3)rect(i*3+1,28-h,1,2,'#ffdda4')
+ }
+}
+function lightLabels(){
+ const desc=t('设置光线，当前','Change lighting, currently ')+phaseLabel(phase)+(lightMode==='auto'?t('，跟随本地时间',' · Local time'):'')
+ $('#lighting .current use').setAttribute('href',dawn||dusk?'#horizon':day?'#sun':'#moon')
+ label(timePicker,t('场景光线','Lighting'))
+ for(const b of clockButtons){b.title=desc;label(b,b===$('.clock')?localTime(new Date())+' · '+desc:desc)}
+ timePicker.innerHTML=passes.map(k=>'<button data-time="'+k+'" aria-pressed="'+(k===lightMode)+'">'+
+   (k==='auto'?'<svg class="ico watch" aria-hidden="true"><use href="#clock"/></svg>':'<canvas aria-hidden="true"></canvas>')+
+   phaseLabel(k)+(k==='auto'?'<span class="now">'+localTime(new Date())+'</span>':'')+
+   '<svg class="ico check" viewBox="0 0 20 20" aria-hidden="true"><path d="m3 10 5 5L17 5"/></svg></button>'+(k==='auto'?'<div class="sep"></div>':'')).join('')
+ for(const el of $$('#timePicker canvas'))tinySky(el,el.parentNode.dataset.time)
+}
+function closeTime(restore=false){
+ if(timePicker.hidden)return
+ timePicker.hidden=true
+ for(const btn of clockButtons)btn.setAttribute('aria-expanded','false')
+ if(restore)timeOpener.focus({preventScroll:true})
+}
+function showTime(e){
+ const trigger=e.currentTarget
+ if(!timePicker.hidden&&trigger===timeOpener){closeTime();return}
+ timeOpener=trigger;forecastOpen(false);setGuide(false)
+ lightLabels()
+ for(const b of clockButtons)b.setAttribute('aria-expanded',String(b===trigger))
+ const r=trigger.getBoundingClientRect()
+ timePicker.hidden=false
+ const above=r.top>innerHeight-r.bottom
+ timePicker.style.maxHeight=max(120,(above?r.top:innerHeight-r.bottom)-20)+'px'
+ timePicker.style.left=max(8,min(innerWidth-8,r.right)-timePicker.offsetWidth)+'px'
+ timePicker.style.top=max(8,above?r.top-timePicker.offsetHeight-7:r.bottom+7)+'px'
+ timePicker.querySelector('[aria-pressed=true]').focus({preventScroll:true})
+}
+function selectTime(mode,source){
+ const next=mode==='auto'?byHour():mode
+ lightMode=mode;remember()
+ if(next===phase){lightLabels();return}
+ toggleTheme(source,next)
+}
+for(const b of clockButtons)b.onclick=showTime
+timePicker.onclick=e=>{
+ const choice=e.target.closest('[data-time]')
+ if(!choice)return
+ closeTime(true);selectTime(choice.dataset.time,timeOpener)
+}
+document.addEventListener('keydown',e=>{
+ if(timePicker.hidden)return
+ if(e.key==='Escape'){e.preventDefault();closeTime(true);return}
+ if(!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return
+ e.preventDefault()
+ const opts=$$('[data-time]'),i=opts.indexOf(document.activeElement)
+ opts[e.key==='Home'?0:e.key==='End'?opts.length-1:(i+(e.key==='ArrowDown'?1:opts.length-1))%opts.length].focus()
+})
+for(const name of ['pointerdown','focusin'])document.addEventListener(name,e=>{
+ if(!timePicker.hidden&&!timePicker.contains(e.target)&&!clockButtons.some(b=>b.contains(e.target)))closeTime()
+})
+window.addEventListener('resize',()=>closeTime())
+window.addEventListener('scroll',()=>closeTime(),{passive:true})
 try {
  const st=JSON.parse(localStorage.getItem(storage)||'{}')
- day=st.day===true;english=st.english===true
+ if(passes.includes(st.lightMode))lightMode=st.lightMode
+ english=st.english===true
+  if(Number.isInteger(st.track)&&tracks[st.track])track=st.track
 }catch{}
+setPalette(lightMode==='auto'?byHour():lightMode)
 function remember(){
- try{localStorage.setItem(storage,JSON.stringify({day,english}))}catch{}
+ try{localStorage.setItem(storage,JSON.stringify({lightMode,english,track}))}catch{}
 }
 function label(element,text){
  element.setAttribute('aria-label',text)
@@ -1088,12 +1478,101 @@ function say(text){
  timeout=setTimeout(()=>$('#toast').textContent='',2100)
 }
 function labels(){
- label($('#lighting'),day?t('切到深色','Switch to dark mode'):t('切到浅色','Switch to light mode'))
- label($('#room'),day?t('阳光照进工作室，窗台边放着球拍，书桌上有一只猫。','A sunny studio, a racket by the window and a cat on the desk.'):t('深夜工作室，窗外的城市亮着灯，键盘旁有一只猫。','A late-night studio with a city view and a cat next to the keyboard.'))
- $('#lighting use').setAttribute('href',day?'#moon':'#sun')
- $('meta[name=theme-color]').content=day?'#f8f7f2':'#0e1017'
+ lightLabels();syncForecast()
+ label($('#room'),phaseLabel(phase)+t('的工作室，窗边挂着球拍，键盘旁有一只猫。',' in the studio, a racket by the window and a cat on the desk.'))
+ $('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()
 }
 const desk=$('.workshop'),guide=$('#deskGuide')
+// Keep pointer depth local to the drawing. Touch scrolling is always native.
+for(const element of [desk,$('.landscape'),$('.feature')]){
+ const reset=()=>{element.style.removeProperty('--look-x');element.style.removeProperty('--look-y')}
+ element.addEventListener('pointermove',e=>{
+   if(e.pointerType!=='mouse'||motionOff())return
+   const b=element.getBoundingClientRect()
+   element.style.setProperty('--look-x',((e.clientX-b.left)*2/b.width-1).toFixed(2))
+   element.style.setProperty('--look-y',((e.clientY-b.top)*2/b.height-1).toFixed(2))
+ },{passive:true})
+ element.addEventListener('pointerleave',reset)
+ element.addEventListener('pointercancel',reset)
+ reduce.addEventListener('change',reset)
+}
+function fromControl(box,source){
+ const r=source?.getBoundingClientRect()
+ const offset=(n,size)=>max(-36,min(36,(n-size/2)*.11))
+ box.style.setProperty('--from-x',(r?offset(r.x+r.width/2,innerWidth):0)+'px')
+ box.style.setProperty('--from-y',(r?offset(r.y+r.height/2,innerHeight):9)+'px')
+}
+function dismiss(box){
+ if(!box.open||box.classList.contains('leaving'))return
+ if(motionOff()||box.classList.contains('badminton')){box.close();return}
+ box.classList.add('leaving')
+ setTimeout(()=>{box.classList.remove('leaving');if(box.open)box.close()},135)
+}
+for(const box of $$('dialog'))box.addEventListener('cancel',e=>{
+ if(box.classList.contains('badminton'))return
+ e.preventDefault();dismiss(box)
+})
+const forecast=$('#forecast'),windowHot=$('#windowHot'),weatherList=$('#weatherList')
+const skies=['clear','rain','snow']
+let weatherOpener
+function skyIcon(el,kind){
+ const {rect:r,disc,star,sprite}=studio(el,18,18)
+ const gold=day?'#b86920':'#ffdc94',ice=day?'#34739c':'#a7dfff'
+ if(kind==='clear'){
+   if(dawn||dusk){disc(9,10,5,dawn?'#c06444':'#ffba74');r(1,11,17,1,gold);r(4,14,10,1,gold);r(8,1,2,2,gold);return}
+   if(day){disc(9,9,4,gold);for(let i=0;i<8;i++)r(8+7*cos(i*Math.PI/4),8+7*sin(i*Math.PI/4),2,2,gold)}
+   else{disc(8,9,6,gold);el.getContext('2d').globalCompositeOperation='destination-out';disc(11,6,6,'black');el.getContext('2d').globalCompositeOperation='source-over';star(13,5,1,'#b9defe')}
+ }else if(kind==='rain'){
+   sprite(1,2,['.....aaaaa.....','....aaaaaaa....','..aaaaaaaaaaa..','.aaaaaaaaaaaaa.','aaaaaaaaaaaaaaa','abbbbbbbbbbbbbb','.bbbbbbbbbbbbb.'],{a:ice,b:day?'#305a79':'#8399c8'})
+   for(const x of [4,9,14]){r(x,11,2,2,ice);r(x-1,13,2,2,ice)}
+ }else{
+   r(8,1,2,16,ice);r(1,8,16,2,ice)
+   for(const i of [-1,1])for(const j of [-1,1])for(const [a,b] of [[2,2],[4,4],[5,2],[2,5]])r(8+i*a,8+j*b,2,2,ice)
+ }
+}
+function syncForecast(){
+ const name=outside==='clear'?(dawn||dusk?t('晴朗','Clear'):day?t('晴天','Clear'):t('晴夜','Clear')):outside==='rain'?t('小雨','Rain'):t('飘雪','Snow')
+ $('#forecast span').textContent=name
+ label(forecast,t('换天气，当前','Change weather, currently ')+name)
+ label(weatherList,t('工作室和空岛的天气','Studio and island weather'))
+ skyIcon($('#forecast canvas'),outside)
+ for(const btn of $$('[data-sky]')){
+   btn.setAttribute('aria-pressed',String(btn.dataset.sky===outside))
+   skyIcon(btn.querySelector('canvas'),btn.dataset.sky)
+ }
+}
+function forecastOpen(open,source,focus=false){
+ weatherList.hidden=!open
+ for(const b of [forecast,windowHot])b.setAttribute('aria-expanded',String(open))
+ if(open){
+   weatherOpener=source
+   setGuide(false)
+   const bounds=weatherList.getBoundingClientRect()
+   if(bounds.bottom>innerHeight||bounds.top<0)weatherList.scrollIntoView({block:'nearest',inline:'nearest'})
+   if(focus)weatherList.querySelector('[aria-pressed=true]').focus({preventScroll:true})
+ }else if(focus)weatherOpener?.focus({preventScroll:true})
+}
+for(const btn of [forecast,windowHot])btn.onclick=e=>forecastOpen(weatherList.hidden,btn,!e.detail)
+weatherList.onclick=e=>{
+ const choice=e.target.closest('[data-sky]')
+ if(!choice)return
+ isle.setWeather(choice.dataset.sky)
+ forecastOpen(false,null,true)
+}
+function dismissForecast(e){
+ if(!weatherList.hidden&&!e.target.closest('#weatherList,#forecast,#windowHot'))forecastOpen(false)
+}
+document.addEventListener('click',dismissForecast)
+document.addEventListener('focusin',dismissForecast)
+document.addEventListener('keydown',e=>{
+ if(weatherList.hidden)return
+ if(e.key==='Escape'){e.preventDefault();forecastOpen(false,null,true)}
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){
+   e.preventDefault()
+   const opts=$$('[data-sky]'),i=opts.indexOf(document.activeElement)
+   opts[(i<0?skies.indexOf(outside):i+(e.key==='ArrowRight'?1:2))%3].focus({preventScroll:true})
+ }
+})
 function setGuide(open){
  desk.classList.toggle('marked',open)
  guide.setAttribute('aria-pressed',String(open))
@@ -1132,17 +1611,17 @@ function theme(){
  isle?.resize()
 }
 let lightChange=null,blendTimer
-function toggleTheme(event){
+function toggleTheme(source,next){
  const root=document.documentElement
- const bounds=event.currentTarget.getBoundingClientRect()
+ const bounds=source.getBoundingClientRect()
  lightChange?.skipTransition()
  clearTimeout(blendTimer)
  root.classList.remove('blending')
- day=!day;remember()
- if(motionOff()||document.hidden){theme();return}
+ const apply=()=>{setPalette(lightMode==='auto'?byHour():lightMode);theme()}
+ if(motionOff()||document.hidden){apply();return}
  if(!document.startViewTransition||!CSS.registerProperty||!CSS.supports('mask-image','radial-gradient(black,transparent)')){
    root.classList.add('blending')
-   theme()
+   apply()
    blendTimer=setTimeout(()=>root.classList.remove('blending'),440)
    return
  }
@@ -1153,32 +1632,46 @@ function toggleTheme(event){
  root.style.setProperty('--light-edge',edge+'px')
  root.style.setProperty('--light-end',(radius+edge+2)+'px')
  root.classList.add('switching')
- const change=document.startViewTransition(theme)
+ root.classList.toggle('crossing',day!==['day','dawn'].includes(next))
+ const change=document.startViewTransition(apply)
  lightChange=change
  change.ready.catch(()=>{}) // A second click or a scroll may skip the snapshot.
  change.finished.finally(()=>{
    if(lightChange!==change)return
    lightChange=null
-   root.classList.remove('switching')
+   root.classList.remove('switching','crossing')
    for(const name of ['origin','edge','end'])root.style.removeProperty('--light-'+name)
  })
 }
 window.addEventListener('scroll',()=>lightChange?.skipTransition(),{passive:true})
 window.addEventListener('resize',()=>lightChange?.skipTransition())
-$('#lighting').onclick=toggleTheme
-$('#lamp').onclick=toggleTheme
+$('#lamp').onclick=e=>selectTime(day?'night':'day',e.currentTarget)
 $('#language').onclick=()=>{english=!english;localise();remember()}
 $('#cat').onclick=()=>{
- clearTimeout(doze);awake=!awake;drawRoom()
- if(motionOff())roomMotion(0)
- if(awake)doze=setTimeout(()=>{awake=false;drawRoom();if(motionOff())roomMotion(0)},4300)
+ const now=performance.now()
+ clearTimeout(doze)
+ rubs=now-lastRub<1700?rubs+1:1;lastRub=now
+ if(now-pounce<4150){pounce=-Infinity;rubs=0;awake=false}
+ else if(rubs>=3){pounce=now;rubs=0;awake=true}
+ else awake=!awake
+ const redraw=()=>roomMotion(motionOff()?0:performance.now())
+ redraw()
+ if(awake)doze=setTimeout(()=>{awake=false;pounce=-Infinity;redraw()},4300)
 }
 function updateClock(){
- const date=new Date(Date.now()+8*3600*1000)
- $('#year').textContent=date.getUTCFullYear()
- const h=date.toISOString().slice(11,16)
+ const date=new Date(),minutes=-date.getTimezoneOffset(),h=localTime(date)
+ $('#year').textContent=date.getFullYear()
  $('time').textContent=h
  $('time').setAttribute('datetime',h)
+ $('.clock .tz').textContent='UTC'+(minutes>=0?'+':'−')+floor(abs(minutes)/60)+(minutes%60?':'+two(abs(minutes)%60):'')
+ if(!timePicker.hidden)$('#timePicker .now').textContent=h
+ if(lightMode==='auto'&&phase!==byHour(date)&&timePicker.hidden&&!document.querySelector('dialog[open]')){
+   const root=document.documentElement
+   if(!motionOff())root.classList.add('blending')
+   setPalette(byHour(date));theme()
+   setTimeout(()=>root.classList.remove('blending'),450)
+ }
+ label($('.clock'),h+' · '+$('#lighting').title)
 }
 const stampPic=k=>'<canvas data-art="'+k+'" aria-hidden="true"></canvas>'
 const linkOut='<svg class="ico out" aria-hidden="true"><use href="#up"/></svg>'
@@ -1197,32 +1690,68 @@ function stack(){
  [t('部署与协作','Deployment & collaboration'),'Linux · Docker · Nginx · Git']
  ].map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join('')+'</dl>'
 }
+const feature=$('.feature'),portrait=feature.querySelector('[data-art=robot]')
+let gaze=0
+function glance(x){
+ if(x!==gaze){gaze=x;paintTile(portrait,'robot',x)}
+}
+feature.addEventListener('pointermove',e=>{
+ if(e.pointerType!=='mouse'||motionOff())return
+ const r=portrait.getBoundingClientRect()
+ glance(e.clientX<r.left+r.width*.4?-1:e.clientX>r.left+r.width*.6?1:0)
+})
+feature.addEventListener('pointerleave',()=>glance(0))
+function companionDemo(){
+ const stage=area.querySelector('.stage'),face=stage.querySelector('canvas')
+ const messages=[
+   music?t('我也在听《'+tracks[track].name+'》。','I’m listening to '+tracks[track].name+', too.'):null,
+   awake?t('嘘，猫刚醒。','Shh. The cat just woke up.'):null,
+   outside==='snow'?t('雪落在窗台上了。','Snow’s settling on the sill.'):outside==='rain'?t('雨声正好，先别关窗。','I like the rain. Leave the window open?'):day?t('这块阳光，猫先占了。','The cat got the sunny spot first.'):t('窗边这个位子，能看见流星。','You can see shooting stars from here.'),
+   t('我的球拍？在窗户右边。','My racket? Just right of the window.'),
+   t('我数过了，池塘里有鱼。','There’s a fish in the pond. I checked.'),
+   t('要是我没回你，多半是猫坐在键盘上了。','If I go quiet, the cat’s probably on the keyboard.')
+ ].filter(Boolean)
+ let i=0
+ const reply=stage.querySelector('[role=status]')
+ reply.textContent=t('你好。我住在这台电脑里。','Hi. I live in this computer.')
+ paintTile(face,'robot')
+ stage.onclick=()=>{
+   reply.textContent=messages[i++%messages.length]
+   paintTile(face,'robot',0,i%2===1)
+   if(!motionOff()){
+     face.animate([{translate:'0 0'},{translate:'0 -6px',offset:.38},{translate:'0 0'}],{duration:320})
+     reply.animate([{opacity:.3},{opacity:1}],{duration:220})
+   }
+ }
+}
 function workshopDetail(k){
  if(k==='racket'){badminton=startBadminton();return}
  $('#dialogTitle').textContent=t('AI 桌宠','AI desktop pet')
  const story=t('我想让桌宠记住昨天聊过的事，也听得懂「今天别提醒我」。这两件事需要不同长度的记忆。','I want my desktop pet to remember yesterday’s conversation and understand “Don’t remind me today.” Those two things need different kinds of memory.')
- let html='<div class="stage">'+stampPic('robot')+'</div><p>'+story+'</p>'
+ let html='<button class="stage">'+stampPic('robot')+'<span class="reply"><span role="status"></span><small>'+guide.querySelector('svg').outerHTML+t('点我换一句','Tap for another line')+'</small></span></button><p>'+story+'</p>'
   html+=t('<p>我用 LangGraph 管理长短期记忆，用 Live2D 表达实时心情。观察哪个窗口、多久看一次、什么时候停，都交给用户决定。</p>','<p>LangGraph handles short- and long-term memory. Live2D brings its expressions to life. You choose which window it can observe, how often, and when it stops.</p>')
  area.innerHTML=html
- paintTile($('.stage canvas'),'robot')
+ companionDemo()
 }
-function openDetail(k){
+function openDetail(k,source=document.activeElement){
  if(k==='about'||k==='stack'){
    $('#dialogTitle').textContent=k==='about'?t('关于我','About'):t('技术栈','Tech stack')
    area.innerHTML=k==='about'?copyAbout():stack()
  }else workshopDetail(k)
+ fromControl(dialog,source)
  dialog.showModal();dialog.scrollTop=0;badminton?.start()
  ;(k==='racket'?$('[data-do="racket"]'):$('.close')).focus({preventScroll:true})
 }
-for(const b of $$('[data-open]'))b.onclick=()=>openDetail(b.dataset.open)
-$('.close').onclick=()=>dialog.close()
+for(const b of $$('[data-open]'))b.onclick=()=>openDetail(b.dataset.open,b)
+$('.close').onclick=()=>dismiss(dialog)
 dialog.onclick=e=>{
  if(e.target!==dialog)return
  const b=dialog.getBoundingClientRect()
- if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close()
+ if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dismiss(dialog)
 }
 dialog.addEventListener('close',()=>{
  badminton?.close();badminton=null;area.innerHTML=''
+ updateClock()
 })
 
 // Build the rooftop once. Only the two players, shuttle and hit effects move.
@@ -1230,14 +1759,14 @@ function rooftop(practice){
  const bg=document.createElement('canvas')
  const g=studio(bg,320,168,592),{c,rect:r,line:l,poly:p,star,glow,disc,oval,fade,R,pick,sprite}=g
  const ink='#151931'
- fade(0,112,day?['#498ec8','#78c8e7','#ffdfb7']:['#101532','#332d69','#865494','#ef967c'])
- if(!day){
+ fade(0,112,dusk||dawn?phaseSky[phase]:day?['#498ec8','#78c8e7','#ffdfb7']:['#101532','#332d69','#865494','#ef967c'])
+ if(!day&&!dusk){
    for(let i=0;i<85;i++)star(R(0,319),R(0,77),i%12?0:1,pick(['#ffdbac','#aaa4ef','#b5c8ff']))
    glow(250,30,31,'#ffd49c61')
    for(let j=-12;j<=12;j++)for(let i=-12;i<=12;i++)
      if(i*i+j*j<=132&&(i-5)**2+(j+4)**2>108)r(250+i,30+j,1,1,j>6?'#ffda99':'#fff3c5')
    star(264,18,2,'#ffda90')
- }else{glow(249,30,34,'#fff4a8b0');disc(249,30,12,'#fff6c5')}
+ }else{glow(249,dawn||dusk?42:30,34,'#fff4a8b0');disc(249,dawn||dusk?42:30,12,'#fff6c5')}
  for(let i=0;i<8;i++){
    const x=R(-10,310),y=R(17,69)
    c.globalAlpha=day?.55:.18
@@ -1858,6 +2387,9 @@ try{
  if(Array.isArray(old.garden)&&old.garden.length===24)saved.garden=old.garden
  saved.awards=[...new Set(saved.awards.filter(id=>[0,1,5,7].includes(id)))]
 }catch{persistent=false}
+if(!skies.includes(saved.weather))saved.weather='clear'
+outside=saved.weather
+syncForecast();if(day&&outside!=='clear')drawRoom()
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(saved))}catch{persistent=false}}
 let W,H,cy,home,river,falls,bridge,compact,spawn,hero,pet,scale,goal,board,pond,stamp=0
 const panel=$('#panel'),map=$('#map'),scene=$('.landscape'),buttons=new Set()
@@ -1866,22 +2398,44 @@ function syncMotion(){
  document.documentElement.classList.toggle('still',!!saved.reduce)
  refresh()
 }
+function setWeather(value){
+ if(!skies.includes(value)||saved.weather===value)return
+ const refreshGround=value==='snow'||outside==='snow'
+ outside=saved.weather=value
+ save();syncForecast();drawSky()
+ if(day)drawRoom()
+ if(refreshGround)island()
+ roomMotion(still()?0:performance.now());paint(still()?0:performance.now())
+ if(!still())for(const canvas of [document.getElementById('weather'),$('#rain')])canvas.animate([{opacity:.12},{opacity:1}],{duration:350,easing:'ease-out'})
+}
 
 // The canvas stays transparent at the edges so there is no separate sky panel.
 function drawSky(){
  const w=round(W*scene.clientWidth/map.clientWidth),h=H
  const {c,R,rnd,pick,rect,star,disc,glow,oval,line}=studio($('#sky'),w,h,190)
- const x0=round(w*(compact?.83:.855)),y0=round(h*(compact?.14:.145)),radius=compact?10:13
- if(day){
-   glow(x0,y0,radius*3,'#ffdb7e9f')
-   disc(x0,y0,radius,'#fff8ce')
+ const x0=round(w*(compact?.83:.855)),y0=round(h*(dawn||dusk?(compact?.19:.20):compact?.14:.145)),radius=compact?10:13
+ const clear=saved.weather==='clear',snow=saved.weather==='snow'
+ const sunlight=clear?1:snow?.63:.33
+ c.globalAlpha=sunlight
+ if(day||dusk){
+   glow(x0,y0,radius*4,dusk?'#ff8c4cce':'#ffdb7e9f')
+   disc(x0,y0,radius,dusk?'#ffe696':'#fff8ce')
  }else{
    disc(x0,y0,radius,'#ffeaba')
    c.globalCompositeOperation='destination-out'
+   c.globalAlpha=1
    disc(x0-5,y0-4,radius-1,'#fff')
    c.globalCompositeOperation='destination-over'
+   c.globalAlpha=sunlight
    glow(x0,y0,radius*3,'#ffcd8266')
    c.globalCompositeOperation='source-over'
+ }
+ c.globalAlpha=1
+ if(!clear){
+   const tint=day?(snow?'#c4d7ec':'#95aabb'):(snow?'#575f89':'#434768')
+   c.globalAlpha=.88
+   for(const [x,y,a,b] of [[-9,6,13,6],[3,4,12,9],[15,7,10,5]])oval(x0+x,y0+y,a,b,tint)
+   rect(x0-22,y0+8,46,4,tint);rect(x0-11,y0+14,28,1,tint)
  }
  for(let j=0;j<w/6;j++){
    const x=R(4,w-5),y=R(4,h-7)
@@ -1889,7 +2443,7 @@ function drawSky(){
    if(day){
      if(rnd()>.78)rect(x,y,R(2,7),1,'#c797594e')
    }else{
-     c.globalAlpha=.3+.62*rnd()
+     c.globalAlpha=(.3+.62*rnd())*(clear?1:.32)
      star(x,y,j%13===0?2:j%7===0?1:0,pick(['#ffa868','#adc7ff','#c9adff','#94efc8']))
    }
  }
@@ -1914,7 +2468,7 @@ function drawSky(){
    c.globalAlpha=1
    for(let [xx,yy,s] of [[.113,.22,1],[.073,.34,.7],[.13,.68,.85],[.23,.8,.5]]){
      const x=round(w*(edge?1-xx:xx)),y=round(h*yy)+R(-8,8)+(edge?7:-2)
-     const col=day?'#fffefd':'#635d87'
+     const col=day?(clear?'#fffefd':snow?'#d4e2ed':'#b4c4d0'):'#635d87'
      c.globalAlpha=day?.85:.48
      for(let j=-4;j<=4;j++){
        let a=round((11-abs(j)*1.6+R(-2,2))*s)
@@ -1925,7 +2479,7 @@ function drawSky(){
      c.globalAlpha=1
    }
  }
- if(day)for(const [x,y] of [[.106,.15],[.13,.13],[.151,.158]]){
+ if(day&&clear)for(const [x,y] of [[.106,.15],[.13,.13],[.151,.158]]){
    line(w*x-3,h*y-2,w*x,h*y,'#5c777e');line(w*x,h*y,w*x+3,h*y-2,'#5c777e')
  }
 }
@@ -1940,6 +2494,13 @@ const riverX=y=>round(river+9*sin(y*.062+.76)+3*cos(y*.18))
 function island(){
  const {rect,oval,poly,line,disc,glow,R,pick,rnd,c,fade}=studio($('#land'),W,H,1340)
  const dark=day?'#503849':'#19152f'
+ const snow=saved.weather==='snow'
+ // Keep the same foliage and tile pattern when snow settles or melts.
+ function snowcap(x,y,width){
+   rect(x,y,width,2,'#bacdea')
+   rect(x+1,y-1,width-2,2,'#f6fcff')
+   for(let j=4;j<width-2;j+=9)rect(x+j,y+1,2,1+(j%3),'#d9eafa')
+ }
  const rock=day?['#594753','#654a52','#67505e','#58485d']:['#252139','#28273e','#332946','#222138']
  const ledge=day?['#9a6756','#80565b','#895b5c']:['#51406a','#584167','#423964']
  const flecks=day?['#b28264','#594553','#997267','#4a3a47','#70575d']:['#6c587e','#191937','#776095','#2a2146','#3c3559']
@@ -2056,6 +2617,12 @@ function island(){
        rect(x+dx,p,R(1,3),R(1,3),pick([cols[j],cols[j-1]]))
      }
    }
+   if(snow&&a>=11){
+     const top=y-4*round(a*.09)-round(a*.17)
+     oval(x-1,top+1,round(a*.72),2,'#a8c9eb')
+     oval(x-2,top,round(a*.67),2,'#eff9ff')
+     rect(x+round(a*.62),top+3,3,2,'#e1f4fa')
+   }
  }
  function tree(x,y,a,k){
    oval(x,y,a+6,6,'#185d5b7d')
@@ -2091,6 +2658,7 @@ function island(){
    for(let j=0;j<n;j++){
      let a=x+j*11;rect(a,y-13,4,14,'#795040');rect(a,y-12,3,11,'#dfa875');rect(a,y-13,4,2,'#ffe39d')
      if(j<n-1){rect(a+2,y-9,11,3,'#9a5b58');rect(a+2,y-10,11,2,'#f2c482');rect(a+2,y-4,11,2,'#bc774f')}
+     if(snow)rect(a-1,y-14,6,2,'#e4f2ff')
    }
  }
  fence(home.x+41,home.y-19,compact?4:7)
@@ -2154,6 +2722,15 @@ function island(){
       rect(x-2,-25,5,9,dark);rect(x-1,-24,3,6,'#ffe880');if(!day)glow(x,-21,10,'#ffb355c2')
    }
    if(!day){glow(0,-38,14,'#ffb44459');glow(0,-3,23,'#ffd04754')}
+   if(snow){
+     snowcap(-26,-70,52);snowcap(23,-74,13)
+     snowcap(-48,-36,27);snowcap(22,-36,27)
+     for(const side of [-1,1]){
+       line(0,-60,side*21,-35,'#b9d2ed',3)
+       line(0,-61,side*21,-36,'#f8fdff',2)
+       line(side*26,-69,side*46,-36,'#deeeff',2)
+     }
+   }
    c.restore()
  }
  cabin();lamp(hx-48,hy+13)
@@ -2181,6 +2758,7 @@ function island(){
  }
  rect(sx+6,sy-7,8,3,'#844057');rect(sx+6,sy-6,7,1,'#fff1b9')
  rect(sx-11,sy-9,5,5,dark);rect(sx-11,sy-9,4,4,'#f8e7c8');rect(sx-10,sy-9,3,1,'#6e4440')
+ if(snow)snowcap(sx-16,sy-15,33)
  lamp(sx+23,sy+2)
  // Irregular shoreline, stepping stones and water lilies.
  const {x:px,y:py,a,b}=pond
@@ -2217,9 +2795,14 @@ function island(){
    }
  }
  drawGarden({rect},compact?89:162,compact?186:152,saved.garden||starter)
- if(!day){
+ if(snow){
    c.globalCompositeOperation='source-atop'
-   rect(0,0,W,H,'#28286932')
+   rect(0,0,W,H,'#98cafa28')
+   c.globalCompositeOperation='source-over'
+ }
+ if(!day||dawn){
+   c.globalCompositeOperation='source-atop'
+   rect(0,0,W,H,dusk?'#ce596539':dawn?'#ffb46129':'#28286932')
    c.globalCompositeOperation='source-over'
    for(const x of [hx-29,hx+28])glow(x,hy-19,23,'#ffab4f85')
  }
@@ -2252,7 +2835,10 @@ function drawPic(el){
  if(type==='pet'){sprout(studio(el,24,24),12,21,true);return}
  const g=studio(el,18,18),{rect:r,disc:d,line:l,star}=g
  const o='#110f32',p='#a876fe',v='#6948be',s='#fff6e4',a='#ffb840',b='#cc5e3f',m='#57efcf',k='#256094',u='#4ea8ff',z='#ff6593'
- if(type==='book'){
+ if(type==='camera'){
+   r(1,5,16,11,o);r(5,3,8,3,o);r(6,3,6,2,a);r(2,6,14,9,'#659895');r(2,6,14,3,'#fbd6a1');r(3,4,2,1,z)
+   d(9,10,5,o);d(9,10,4,s);d(9,10,3,k);d(9,10,2,'#332f56');r(8,8,2,2,m);r(14,6,1,1,z)
+ }else if(type==='book'){
     r(2,2,14,14,'#703b67');r(3,1,13,14,'#ce604b');r(4,2,11,11,'#ffac62');r(6,2,1,11,b)
     r(9,4,4,2,s);r(4,13,12,2,s);r(11,12,2,5,z);r(2,4,3,1,s);r(2,9,3,1,s)
  }else if(type==='radio'){
@@ -2268,6 +2854,7 @@ function drawPic(el){
  }else star(9,9,6,'#ffe28a')
 }
 function icons(where=root){where.querySelectorAll('[data-pic]').forEach(drawPic)}
+let route=[],paths=[],trail=[]
 function layout(){
  const old=compact
  compact=matchMedia('(max-width:500px), (max-width:620px) and (orientation:portrait)').matches
@@ -2279,14 +2866,99 @@ function layout(){
  spawn={x:compact?126:233,y:compact?158:129}
  if(!hero||old!==compact){
    hero={...spawn,left:false};pet={x:hero.x+(compact?-24:29),y:hero.y+6};goal=null
+   paths=buildPaths();route=[];trail=[point(pet.x,pet.y),point(hero.x,hero.y)]
+   walking=false;buttons.clear()
  }
  const width=map.getBoundingClientRect().width
  scale=width/W
  Object.assign($('#hut').style,{width:9200/W+'%',height:7200/H+'%',left:home.x*100/W+'%',top:(home.y+3)*100/H+'%'})
  Object.assign($('#pet').style,{width:2600/W+'%',height:2700/H+'%'})
+ Object.assign(pool.style,{left:pond.x*100/W+'%',top:pond.y*100/H+'%',width:200*pond.a/W+'%',height:200*pond.b/H+'%'})
  drawSky();island();board=studio($('#living'),W,H)
  rain=studio($('#rain'),round(scene.clientWidth/scale),H)
+ // Seed once per layout to keep drops scattered and stable from frame to frame.
+ rain.drops=Array.from({length:round(rain.c.canvas.width*.51)},()=>({
+   x:rain.rnd()*rain.c.canvas.width,y:rain.rnd()*H,speed:.8+.4*rain.rnd()
+ }))
  paint(0)
+}
+let splashAt=-Infinity,fishDirection=1,fishTimer,heartTimer
+const pool=$('#pond')
+function wildlife(t){
+ const {c,sprite,rect}=board
+ const sx=compact?196:310,sy=compact?127:99
+ if(saved.weather==='rain')return
+ if((day||dusk)&&saved.weather==='clear'){
+   // Two small butterflies rest on the flower bed between flights.
+   for(let i=0;i<2;i++){
+     const v=(t*.00012+.44*i)%1,a=v<.74?sin(v*Math.PI/.74):0
+     const x=round((compact?88:164)+i*9+36*a*cos(v*8+i))
+     const y=round((compact?182:148)-a*(21+9*sin(v*34+i)))
+     const open=a&&sin(t*.023+i)>.04
+     sprite(x,y,open?['o...o','ookoo','.oko.','o...o']:['.o..','.ok.','..k.'],{o:i?'#fff3a3':'#ffa2ce',k:'#422458'})
+   }
+ }
+ // A sparrow glides down, hops along the seat and leaves again.
+ const u=(t+9000)%31000
+ if(!day&&!dusk||u>19000)return
+ const flight=max(0,(4200-u)/4200,(u-15200)/3800)
+ const side=u<4200?-1:1,hop=u>9700&&u<10100?sin((u-9700)*Math.PI/400):0
+ const x=sx+(u<9900?-5:3)+round(side*flight*96)
+ const y=sy-15-round(100*flight*flight+5*hop+flight*6*sin(t*.007))
+ c.save();c.translate(x,y)
+ if(u>7800&&u<9900)c.scale(-1,1)
+ sprite(-6,-8,['.......kkk..','......kbbbk.','......kbwkk.','....kkkwwwwo','k..kbbbwwwk.','.kkbddboook.','..kkboooook.','....kkokok..'],{k:'#372344',d:'#634758',b:'#a6604a',w:'#fff6dc',o:'#f8b254'})
+ if(flight&&sin(t*.021)>0)sprite(-4,-10,['kk...','kbkk.','.kbbk','..kbb','...kk'],{k:'#362744',b:'#ac6356'})
+ c.restore()
+}
+function jumpFish(){
+ fishDirection*=-1
+ splashAt=performance.now()
+ sfx(640);sfx(960,.12)
+ paint(still()?0:splashAt)
+ clearTimeout(fishTimer)
+ fishTimer=setTimeout(()=>{splashAt=-Infinity;if(still())paint(0)},1350)
+}
+pool.onclick=jumpFish
+function drawFish(t){
+ if(splashAt===-Infinity){
+   // A small fish beneath the surface is the only hint that the water reacts.
+   const wave=sin(t*.00078),x=pond.x+round(wave*pond.a*.46),y=pond.y+round(pond.b*.26*cos(t*.00156))
+   const {c,sprite}=board
+   c.save();c.globalAlpha=pool.matches(':hover,:focus-visible')?.94:.64
+   c.translate(x,y);c.scale(cos(t*.00078)>0?1:-1,1)
+   sprite(-5,-2,['....oo...','r.oorwoo.','.orrrwwro','r..owwwo.','.....o...'],{o:'#f7ac69',w:'#ffefc5',r:'#fa7351'})
+   c.restore();return
+ }
+ const elapsed=performance.now()-splashAt
+ if(elapsed>=1350)return
+ const {c,rect,sprite}=board
+ const phase=still()?.45:elapsed/1350,flight=clamp((phase-.1)/.53,0,1)
+ const width=pond.a*.38
+ c.save()
+ wildlife(t)
+ c.translate(pond.x,pond.y+1);c.scale(fishDirection,1)
+ for(const [at,x] of [[0,-width],[.61,width]]){
+   const a=(phase-at)/.39
+   if(a<0||a>1)continue
+   c.globalAlpha=1-a
+   for(let j=0;j<32;j++){
+     const angle=j*Math.PI/16
+     rect(x+(5+12*a)*cos(angle),(2+4*a)*sin(angle),2,1,'#acfaff')
+   }
+   for(let i=-2;i<=2;i++)rect(x+7*i*a,-(10+14*abs(i))*a*(1-a),1,2,'#f8ffff')
+ }
+ c.globalAlpha=1
+ if(flight>0&&flight<1){
+   const x=round(width*(flight*2-1)),y=round(-4*flight*(1-flight)*(compact?19:25))
+   c.save();c.translate(x,y)
+   const rows=['.......rr.....','o....krrrrkk..','ro..krrwwrrrk.','.rokrwwrrrwkwo','..orwwwrrwwwwo','.owkwwwwwbbbk.','or..kkobbbkk..','o.....ro......']
+   const palette={k:'#51263d',o:'#ffb354',r:'#f5663f',w:'#fffadd',b:'#ecbea6'}
+   for(let i=0;i<14;i++)sprite(i-7,round((i-7)*(flight-.5)*1.8)-4,rows.map(row=>row[i]),palette)
+   c.restore()
+   if(phase<.52)rect(x+10,y-6,2,2,'#ffebac')
+ }
+ c.restore()
 }
 let rain,walking=false,heartsUntil=0
 function paint(t){
@@ -2308,18 +2980,26 @@ function paint(t){
    c.globalAlpha=.38+.34*sin(t*.003+i)
    rect(x,y,2+i%4,1,'#ddffff')
  }
- if(!day)for(let i=0;i<24;i++){
+ if(saved.weather==='rain')for(let i=0;i<4;i++){
+   const a=(i*.29+t*.0016)%1,k=i+floor(i*.29+t*.0016)*4
+   const x=pond.x+round(pond.a*.55*sin(k*3.7)),y=pond.y+round(pond.b*.56*cos(k*5))
+   c.globalAlpha=(1-a)*.85
+   for(let j=0;j<16;j++)rect(x+cos(j*Math.PI/8)*a*7,y+sin(j*Math.PI/8)*a*3,1,1,'#def9ff')
+ }
+ if(!day&&saved.weather==='clear')for(let i=0;i<24;i++){
    const x=round(21+(W-45)*((.618*i)%1)+sin(i+t*.0009)*6),y=round(70+(i*37)%(cy+35)+4*sin(i*3+t*.001))
    c.globalAlpha=.52+.47*cos(t*.001+i*7);glow(x,y,4,'#ffeb535e');rect(x,y,1,1,'#fffac4')
  }
  c.globalAlpha=1
+ drawFish(t);routeDots(t)
+ const happy=performance.now()<heartsUntil
  const x=round(hero.x),y=round(hero.y)
  oval(x,y+1,10,3,'#3523457a')
  boy(board,x,y,walking&&floor(t/143)%2?1:0,hero.left,t%4300>4120)
  const u=round(pet.x),v=round(pet.y),leap=round(sin(t*.003))
  oval(u,v,8,2,'#3523456f')
- sprout(board,u,v-leap,t%5000>3950||t<heartsUntil)
- if(t<heartsUntil){
+ sprout(board,u,v-leap,t%5000>3950||happy)
+ if(happy){
  const by=v-34-round(sin(t*.002)*1.3)
  rect(u-7,by,15,11,'#261a45');rect(u-6,by-1,13,13,'#261a45');rect(u-6,by,13,11,'#fff7e5');rect(u-1,by+11,3,2,'#fff7e5')
  sprite(u-4,by+2,['.rr..rr.','rrrrrrrr','rwrrrrrr','rrrrrrrr','.rrrrrr.','..rrrr..','...rr...'],{r:'#ff517b',w:'#ffcac3'})
@@ -2327,16 +3007,19 @@ function paint(t){
  const petButton=$('#pet')
  Object.assign(petButton.style,{left:u*100/W+'%',top:(v+1)*100/H+'%'})
  petButton.style.setProperty('--anchor','calc(50% + '+round(clamp(u*scale,50,W*scale-50)-u*scale)+'px)')
- if(goal)star(goal.x,goal.y,2,'#fffdd4')
  const w=rain.c.canvas.width,h=H
  rain.c.clearRect(0,0,w,h)
  if(saved.weather!=='clear'){
    const snow=saved.weather==='snow'
    if(!snow)rain.rect(0,0,w,h,'#2023582e')
-   for(let i=0;i<round(w*.4);i++){
-     let rx=(w*(i*.456)+t*.008+5*sin(i+t*.002))%w,ry=(h*(.783*i)+t*(snow?.017:.15))%h
-     if(snow)rain.rect(rx,ry,i%3?1:2,i%3?1:2,'#fffaffb3')
-     else rain.line(rx,ry,rx-1,ry+5,'#bde8ff69')
+   for(let i=0;i<round(w*(snow?.51:.4));i++){
+     const drop=rain.drops[i]
+     const ry=(drop.y+t*drop.speed*(snow?.017:.15))%h
+     const drift=snow?5*sin(i+t*.002)+t*.004:-ry*.2
+     const rx=(w+drop.x+drift)%w
+     if(snow&&i%19===0)rain.star(rx,ry,1,'#f6ffffeb')
+     else if(snow)rain.rect(rx,ry,i%3?1:2,i%3?1:2,'#fffaffdc')
+     else rain.line(rx,ry,rx-1,ry+5,'#bde8ff83')
    }
  }
 }
@@ -2371,47 +3054,129 @@ function sfx(hz=640,delay=0){
  if(saved.sound&&unlockAudio())tone(ctx.destination,hz,ctx.currentTime+delay,.22,.073,'triangle')
 }
 function point(x,y){return {x,y}}
-function moveGoal(x,y){
- const radius=(compact?130:222)*sqrt(max(.15,1-((y-cy)/(compact?77:63))**2))
- x=clamp(x,W/2-radius,W/2+radius)
- const base=x>home.x-47&&x<home.x+47?home.y+4:backY(x)+26
- const bottom=edgeY(x)-7
- y=clamp(y,min(base,bottom),bottom)
- if(abs(x-riverX(y))<13&&abs(y-bridge)>10)y=bridge
- const dx=(x-pond.x)/(pond.a+4)
- if(abs(dx)<1){
-   const edge=(pond.b+3)*sqrt(1-dx*dx)
-   if(abs(y-pond.y)<edge)y=pond.y+(hero.y<pond.y?-1:1)*edge
+// Build the small walking grid once for each island layout. Pathfinding only
+// runs on a click. Keyboard walking uses the same shoreline and bridge rules.
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+function dry(x,y){
+ if(x<21||x>W-21||y<backY(x)+22||y>edgeY(x)-6)return false
+ if(abs(x-home.x)<47&&y<home.y+5)return false
+ if(abs(x-riverX(y))<15&&abs(y-bridge)>6)return false
+ return ((x-pond.x)/(pond.a+4))**2+((y-pond.y)/(pond.b+4))**2>=1
+}
+function clearLine(a,b){
+ const n=max(1,Math.ceil(distance(a,b)))
+ for(let i=1;i<=n;i++)if(!dry(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n))return false
+ return true
+}
+function buildPaths(){
+ const cells=new Map()
+ for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4)if(dry(x,y))cells.set(y*W+x,point(x,y))
+ for(const [key,p] of cells){
+   p.near=[-4,4,-4*W,4*W].map(step=>cells.get(key+step)).filter(q=>q&&clearLine(p,q))
  }
- return point(x,y)
+ return Array.from(cells.values())
+}
+function routeTo(start,end){
+ if(clearLine(start,end))return [end]
+ const cost=(a,b)=>(a.x-b.x)**2+(a.y-b.y)**2
+ let source,best=Infinity
+ for(const cell of paths){
+   const d=cost(start,cell)
+   if(d<best&&clearLine(start,cell)){source=cell;best=d}
+ }
+ if(!source)return []
+ const parents=new Map([[source,null]]),queue=[source]
+ let target=source
+ for(let i=0;i<queue.length;i++){
+   const cell=queue[i]
+   if(cost(cell,end)<cost(target,end))target=cell
+   if(cost(cell,end)<4)break
+   for(const next of cell.near)if(!parents.has(next)){parents.set(next,cell);queue.push(next)}
+ }
+ const reverse=[]
+ if(dry(end.x,end.y)&&clearLine(target,end))reverse.push(end)
+ for(let p=target;p;p=parents.get(p))reverse.push(point(p.x,p.y))
+ // Replace stair steps with straight lines wherever both banks allow it.
+ const route=[]
+ let from=start
+ for(let j=reverse.length-1;j>=0;){
+   while(j>0&&clearLine(from,reverse[j-1]))j--
+   from=reverse[j--];route.push(from)
+ }
+ return route
+}
+function follow(){
+ // Keep the last stretch of the walk, including corners, for Sprout.
+ const last=trail.at(-1)
+ if(last&&distance(hero,last)<1)return
+ trail.push(point(hero.x,hero.y))
+ let remaining=24
+ for(let i=trail.length-1;i>0;i--){
+   const a=trail[i],b=trail[i-1],length=distance(a,b)
+   if(length>remaining){
+     pet.x=a.x+(b.x-a.x)*remaining/length
+     pet.y=a.y+(b.y-a.y)*remaining/length
+     if(!dry(pet.x,pet.y))Object.assign(pet,a)
+     trail.splice(0,i-1)
+     return
+   }
+   remaining-=length
+ }
 }
 function travel(dt){
- let dx=+buttons.has('d')-buttons.has('a'),dy=+buttons.has('s')-buttons.has('w')
- walking=false
+ const dx=+buttons.has('d')-buttons.has('a'),dy=+buttons.has('s')-buttons.has('w')
+ const before=point(hero.x,hero.y)
  if(dx||dy){
-   goal=null;const mag=dt*75/Math.hypot(dx,dy)
-   let to=moveGoal(hero.x+dx*mag,hero.y+dy*mag)
-   if(abs(to.x-hero.x)<7&&abs(to.y-hero.y)<7){hero.x=to.x;hero.y=to.y;walking=true}
+   goal=null;route=[]
+   const mag=dt*75/Math.hypot(dx,dy),x=hero.x+dx*mag,y=hero.y+dy*mag
+   if(clearLine(hero,point(x,y))){hero.x=x;hero.y=y}
+   else if(dx&&clearLine(hero,point(x,hero.y)))hero.x=x
+   else if(dy&&clearLine(hero,point(hero.x,y)))hero.y=y
  }else if(goal){
-   dx=goal.x-hero.x;dy=goal.y-hero.y
-   const d=Math.hypot(dx,dy)
-   if(d<2)goal=null
-   else{
-     const u=min(1,dt*84/d)
-     hero.x+=u*dx;hero.y+=u*dy;walking=true
-   }
+   const next=route[0],d=distance(hero,next)
+   let step=min(d,dt*84)
+   // The outline rounds to whole pixels. Step over any subpixel notch on a bend.
+   while(step<d&&!dry(hero.x+(next.x-hero.x)*step/d,hero.y+(next.y-hero.y)*step/d))step=min(d,step+.5)
+   if(step===d){Object.assign(hero,next);route.shift();if(!route.length)goal=null}
+   else{hero.x+=(next.x-hero.x)*step/d;hero.y+=(next.y-hero.y)*step/d}
  }
- if(abs(dx)>.12)hero.left=dx<0
- const a=hero.x-pet.x,b=hero.y-pet.y,gap=Math.hypot(a,b)
- if(gap>27){const m=min(dt*79,gap-27)/gap;pet.x+=a*m;pet.y+=b*m}
+ walking=distance(hero,before)>.001
+ if(abs(hero.x-before.x)>.01)hero.left=hero.x<before.x
+ if(walking)follow()
 }
+function routeDots(t){
+ if(!goal)return
+ const {rect,star,c}=board
+ let prev=hero,offset=7
+ c.globalAlpha=.69
+ for(const stop of route){
+   const d=distance(prev,stop)
+   for(;offset<d;offset+=8)rect(prev.x+(stop.x-prev.x)*offset/d,prev.y+(stop.y-prev.y)*offset/d,2,1,'#fff5bc')
+   offset-=d;prev=stop
+ }
+ c.globalAlpha=1
+ star(goal.x,goal.y+round(sin(t*.008)),2,'#fffdd4')
+}
+function mapPoint(e){
+ const r=map.getBoundingClientRect()
+ return point((e.clientX-r.left)/scale,(e.clientY-r.top)/scale)
+}
+const onLawn=(x,y)=>x>=10&&x<=W-10&&y>=backY(x)-4&&y<=edgeY(x)+6
+const onHero=(x,y)=>abs(x-hero.x)<11&&y>=hero.y-27&&y<=hero.y
+map.addEventListener('pointermove',e=>{
+ if(e.pointerType!=='mouse')return
+ const {x,y}=mapPoint(e)
+ map.toggleAttribute('data-walkable',onLawn(x,y)||onHero(x,y))
+})
+map.addEventListener('pointerleave',()=>map.removeAttribute('data-walkable'))
 map.addEventListener('click',ev=>{
  if(ev.target.closest('button'))return
  map.focus({preventScroll:true})
- const r=map.getBoundingClientRect(),x=(ev.clientX-r.left)/scale,y=(ev.clientY-r.top)/scale
- if(abs(x-hero.x)<11&&y>=hero.y-27&&y<=hero.y){show('about');return}
- if(x>=10&&x<=W-10&&y>=backY(x)-4&&y<=edgeY(x)+6){
-   goal=moveGoal(x,y);sfx(500);resume()
+ const {x,y}=mapPoint(ev)
+ if(onHero(x,y)){show('about');return}
+ if(onLawn(x,y)){
+   route=routeTo(hero,point(x,y));goal=route.at(-1)
+   if(goal){sfx(500);resume()}
  }
 })
 function interact(){
@@ -2423,9 +3188,11 @@ root.addEventListener('keydown',e=>{
  const k=keys[e.key]||keys[e.key.toLowerCase()]
  if(panel.open)return
  if(!active||map!==document.activeElement)return
- if(e.key==='Escape'){map.blur();return}
+ if(e.key==='Escape'){goal=null;route=[];walking=false;map.blur();paint(still()?0:performance.now());return}
  if(k){e.preventDefault();buttons.add(k);resume()}
  if(e.key.toLowerCase()==='e'&&!e.repeat)interact()
+ if(e.key.toLowerCase()==='f'&&!e.repeat)jumpFish()
+ if(e.key.toLowerCase()==='p'&&!e.repeat)show('postcard')
  if(e.key==='?')show('help')
 })
 window.addEventListener('keyup',ev=>buttons.delete(keys[ev.key]||keys[ev.key.toLowerCase()]))
@@ -2462,7 +3229,116 @@ const starter=[4,1,2,0,1,4,1,2,1,2,1,1,0,3,3,3,2,0,1,1,0,2,0,2]
 
 
 
+// Reuse the live pixel layers. No screenshots, remote service or canvas resampling
+// for the island itself. A new frame is only taken when the shutter is pressed.
+let noteDraft='',endPrint=null
+function postcard(){
+ const moment=new Date(),portrait=compact
+ const width=portrait?360:600,height=portrait?450:400,zoom=portrait?4:3
+ const pad=portrait?12:16,base=height-(portrait?76:78),photoW=width-2*pad,photoH=base-pad
+ const print=studio(document.createElement('canvas'),width,height,312)
+ const {c,rect,fade,R,rnd,star,line,disc,oval}=print
+ const date=[moment.getFullYear(),two(moment.getMonth()+1),two(moment.getDate())].join('.')
+ const skyName={clear:t('晴','Clear'),snow:t('飘雪','Snow'),rain:t('小雨','Rain')}[saved.weather]
+ const details=date+'  '+localTime(moment)+'  ·  '+phaseLabel(phase)+'  /  '+skyName
+ const skyPalette={
+   dawn:['#9887b9','#f2b3b8','#ffd69d','#ffe4bc','#bd9db8'],
+   day:['#4793c9','#8bcced','#d3f0fb','#fff2cc','#92bdd3'],
+   dusk:['#412960','#904876','#f58b71','#ffbf7c','#864f7e'],
+   night:['#0d112c','#25204e','#49437a','#282d5a','#171631']
+ }[phase]
+ const paper='#fff7df'
+ rect(0,0,width,height,paper)
+ for(let i=0;i<width*height*.12;i++)rect(R(0,width-1),R(0,height-1),1,1,i%2?'#6c43200a':'#ffffff45')
+ c.save();c.beginPath();c.rect(pad,pad,photoW,photoH);c.clip()
+ fade(pad,photoH,skyPalette)
+ if(saved.weather!=='clear')rect(0,0,width,base,saved.weather==='rain'?'#31396061':'#c2d6fa28')
+ const left=(width-W)/2,top=round(pad+(photoH-H)/2)
+ const sky=$('#sky')
+ // Preserve the sun, moon and cloud positions relative to the current island.
+ const skyX=round((width-sky.width)/2)
+ c.drawImage(sky,skyX,top)
+ if(!day)for(let i=0;i<90;i++){
+   const x=R(pad,width-pad),y=R(pad,pad+round(photoH*.53))
+   if(rnd()>.92)star(x,y,1,'#ffddac')
+   else rect(x,y,1,1,'#ffe8cb88')
+ }
+ for(let layer=0;layer<2;layer++){
+   const ink=day?['#6c93b04a','#3b699055']:dusk?['#823b6b66','#552c596e']:['#201f4c83','#131c3eab']
+   for(let i=0;i<width;i++){
+     const y=base-photoH*(.32-layer*.11)+12*sin(i*.028+layer*4)+6*sin(i*.063)+abs(i-width/2)*-.1
+     rect(i,y,1,base,ink[layer])
+   }
+ }
+ for(let j=0;j<12;j++){
+   const x=R(pad,width-pad),y=R(round(base-photoH*.25),base),a=R(14,52)
+   const color=day?'#fff9f294':dusk?'#e7999d7a':'#7260a45a'
+   oval(x,y,a,5,color);rect(x-a,y,a*2,4,color);rect(x-a*.5,y+7,a,1,color)
+ }
+ c.save();c.shadowColor='#1513334a';c.shadowBlur=7;c.shadowOffsetY=8
+ c.drawImage($('#land'),left,top);c.restore()
+ c.drawImage($('#living'),left,top)
+ if(saved.weather!=='clear')c.drawImage($('#rain'),pad,pad,photoW,photoH)
+ c.restore()
+ // A perforated Sprout stamp and a three-line postmark.
+ const stampX=width-pad-46,stampY=base+13
+ const seal=dusk?'#884064':day?'#186c69':'#494574'
+ rect(stampX,stampY,46,52,seal)
+ for(let i=2;i<=45;i+=5){
+   for(const edge of [0,51])disc(stampX+i,stampY+edge,1,paper)
+ }
+ for(let i=2;i<=50;i+=5)for(const edge of [0,45])disc(stampX+edge,stampY+i,1,paper)
+ rect(stampX+4,stampY+4,38,44,paper)
+ fade(stampY+6,29,skyPalette.slice(1,4),stampX+6,34)
+ sprout(print,stampX+23,stampY+30,true)
+ rect(stampX+6,stampY+35,34,11,seal)
+ for(let i=0;i<3;i++)for(let j=0;j<40;j++){
+   const y=stampY+21+i*5
+   line(stampX-31+j,y+2*sin(j*.22),stampX-30+j,y+2*sin((j+1)*.22),'#4d3c6773')
+ }
+ const output=document.createElement('canvas')
+ output.width=width*zoom;output.height=height*zoom
+ const ink=output.getContext('2d')
+ ink.imageSmoothingEnabled=false
+ ink.scale(zoom,zoom)
+ const prefix='W5U7 · Pixel Island'
+ const caption=t('想在卡片上写点什么？（可选）','Add a note (optional)')
+ const icon='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>'
+ body.innerHTML='<img class="post-preview" alt=""><input type="text" maxlength="24" autocomplete="off" class="post-note" placeholder="'+caption+'" aria-label="'+caption+'"><div class="actions"><button class="link" id="reframe">'+t('重新取景','Reframe')+'</button><a class="link primary" id="saveCard">'+icon+t('保存 PNG','Save PNG')+'</a></div>'
+ const image=$('.post-preview'),note=$('.post-note'),saveLink=$('#saveCard')
+ const name='W5U7-'+date.replaceAll('.','-')+'-'+localTime(moment).replace(':','')+'-'+phase+'-'+saved.weather+'.png'
+ saveLink.download=name
+ note.value=noteDraft
+ let pending=0
+ function render(){
+   clearTimeout(pending);pending=0
+   ink.drawImage(c.canvas,0,0)
+   ink.textAlign='center';ink.fillStyle=paper;ink.font='bold 8px Consolas, monospace'
+   ink.fillText('W5U7',stampX+23,stampY+43)
+   ink.textAlign='left'
+   const x=pad+3,title=note.value.trim()||prefix,limit=stampX-40-x
+   const fit=(text,size,family,y,color)=>{
+     ink.fillStyle=color
+     ink.font='bold '+size+'px '+family
+     const factor=min(1,limit/ink.measureText(text).width)
+     if(factor<1)ink.font='bold '+max(9,size*factor)+'px '+family
+     ink.fillText(text,x,y,limit)
+   }
+   const signed=!!note.value.trim()
+   if(signed)fit(prefix,portrait?9:10,'Consolas,monospace',base+17,seal)
+   fit(title,portrait?17:21,'Consolas,"Microsoft YaHei",monospace',base+(signed?42:33),'#32263d')
+   fit(details,portrait?11:13,'Consolas,"Microsoft YaHei",monospace',base+(signed?62:56),seal)
+   image.alt=prefix+' · '+details+(note.value?' · '+note.value:'')
+   image.src=saveLink.href=output.toDataURL('image/png')
+ }
+ render()
+ note.oninput=()=>{noteDraft=note.value;clearTimeout(pending);pending=setTimeout(render,130)}
+ saveLink.onclick=()=>{if(pending)render()}
+ $('#reframe').onclick=()=>{dismiss(panel)}
+ endPrint=()=>{clearTimeout(pending);body.replaceChildren();endPrint=null}
+}
 const menus={
+ postcard:['岛屿明信片','Island postcard','camera'],
  cabin:['我的小屋','Cabin','house'],pet:['芽团的小窝','Sprout’s nest','pet'],
  awards:['成就收藏','Badges','cup'],radio:['音乐盒','Music box','radio'],help:['散步指南','Walking with Sprout','book']
 }
@@ -2487,18 +3363,22 @@ previousMenu.onclick=()=>{
  const previous=body.querySelector('[data-isle="'+to+'"],[data-act="'+to+'"]')
  previous?.focus({preventScroll:true})
 }
-function show(k,returning=false){
- if(k==='about'){buttons.clear();goal=null;openDetail('about');return}
+function show(k,returning=false,source=document.activeElement){
+ if(k==='about'){buttons.clear();goal=null;route=[];walking=false;paint(still()?0:performance.now());openDetail('about');return}
  if(!menus[k])return
  if(!returning&&panel.open&&menu&&menu!==k)historyStack.push({from:menu,to:k})
  previousMenu.hidden=!historyStack.length
- menu=k;buttons.clear();goal=null;walking=false
- if(!panel.open)panel.showModal()
+ menu=k;buttons.clear();goal=null;route=[];walking=false
+ panel.classList.toggle('printing',k==='postcard');panel.classList.toggle('portrait',k==='postcard'&&compact)
+ if(k==='postcard')paint(still()?0:performance.now())
+ const nested=panel.open
+ if(!panel.open){fromControl(panel,source);panel.showModal()}
  panel.scrollTop=0;$('.exit').focus({preventScroll:true})
  $('.notice').textContent=''
  $('#panel-title').textContent=t(...menus[k])
  $('.titlebar canvas').dataset.pic=menus[k][2]
  if(k==='cabin')cabinPanel()
+ else if(k==='postcard')postcard()
  else if(k==='awards'){
    const list=Object.entries(badges())
    body.innerHTML='<p>'+t('收集进度','Collection')+'　<strong>'+saved.awards.length+' / '+list.length+'</strong></p>'+list.map(([id,[type,title,hint]])=>{
@@ -2510,10 +3390,11 @@ function show(k,returning=false){
    body.innerHTML='<canvas class="mini" data-pic="pet"></canvas><div class="info" role="status">'+t('芽团把头顶的小叶子朝你晃了晃。','Sprout waves a little leaf at you.')+'</div>'+row(btn(t('摸摸它','Pet Sprout'),'pat','primary')+btn(t('喂一颗莓果','Feed a berry'),'feed'))+'<div class="info" id="stats"></div>'
    petStats()
  }else if(k==='help'){
-   body.innerHTML=t('<p>点一下草地，芽团就会跟着你走。摸摸它，或者喂它一颗莓果。</p><p>进小屋可以听歌、看收藏，也可以让窗外下一场雪。</p><p>选中草地后，用方向键或 WASD 走动，按 E 互动，按 Esc 退出。</p>',
-     '<p>Tap the grass and Sprout will follow. Tap Sprout for a pat or a berry.</p><p>Visit the cabin to put on a record, check your badges or make it snow.</p><p>With the grass selected, move with WASD or the arrow keys. Press E to interact and Esc to leave.</p>')+row(btn(t('去小屋','Visit cabin'),'cabin','primary')+btn(t('摸摸芽团','Meet Sprout'),'pet'))
+   body.innerHTML=t('<p>点一下草地，芽团就会跟着你走。池塘里有动静，点一下水面试试。</p><p>进小屋可以听歌、看收藏，也可以让窗外下一场雪。</p><p>选中草地后，用方向键或 WASD 走动，按 E 互动，按 F 看鱼，按 P 拍明信片，按 Esc 退出。</p>',
+     '<p>Tap the grass and Sprout will follow. Something’s stirring in the pond. Tap the water.</p><p>Visit the cabin to put on a record, check your badges or make it snow.</p><p>With the grass selected, move with WASD or the arrow keys. Press E to interact, F to see the fish, P for a postcard and Esc to leave.</p>')+row(btn(t('去小屋','Visit cabin'),'cabin','primary')+btn(t('摸摸芽团','Meet Sprout'),'pet'))
  }else if(k==='radio')musicPanel()
  icons(panel)
+ if(nested&&!still())body.animate([{opacity:.25,translate:(returning?-9:9)+'px 0'},{opacity:1,translate:'0 0'}],{duration:175,easing:'ease-out'})
 }
 function cabinPanel(){
  const options=(key,label,entries)=>'<div class="list setting"><b id="opt-'+key+'">'+label+'</b><div class="choices" role="group" aria-labelledby="opt-'+key+'">'+entries.map(([id,name])=>'<button data-opt="'+key+'" data-value="'+id+'" aria-pressed="'+(saved[key]===id)+'" class="link">'+name+'</button>').join('')+'</div></div>'
@@ -2530,6 +3411,7 @@ function petAction(cmd){
  const lines=english?(pat?['Careful, that leaf is my antenna!','Purrr… a little to the left.','Rough day? Sit here a while.','One more and I’ll fall asleep.','You’re my new doubles partner!']:['I saved the biggest one for you.','Is there juice on my face?','Nothing beats berries after a match.']):pat?['头上的叶子是天线，可别揪下来呀。','呼噜呼噜……再往左一点。','今天的烦恼，芽团替你吃掉了。','再摸一下，我就要睡着啦。','好吧，从今天起你就是我的球友了！']:['酸酸甜甜！给你留了最大的一颗。','嘴角有果汁吗？我看不到。','打完球，莓果就是最好吃的。']
  $('.info').textContent=lines[((pat?saved.pets:saved.food)-1)%lines.length]
  heartsUntil=performance.now()+2800
+ clearTimeout(heartTimer);heartTimer=setTimeout(()=>{if(still())paint(0)},2850)
  petStats();save();sfx(pat?850:540);sfx(pat?1150:780,.09)
  if(!still())$('.mini').animate([{transform:'translateY(0)'},{transform:'translateY(-9px) rotate(-6deg)'},{transform:'translateY(0)'}],{duration:300})
  if(saved.pets>=5)award(1)
@@ -2547,27 +3429,31 @@ function act(cmd){
 root.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return
  const d=b.dataset
- if(d.isle){sfx();show(d.isle)}
+ if(d.isle){sfx();show(d.isle,false,b)}
  else if(d.act)act(d.act)
  else if(d.opt){
-   saved[d.opt]=d.opt==='weather'?d.value:d.value==='true'
-    if(d.opt==='reduce')syncMotion()
-   save();resize()
+   if(d.opt==='weather')setWeather(d.value)
+   else{
+     saved[d.opt]=d.value==='true'
+     if(d.opt==='reduce')syncMotion()
+     save();resize()
+   }
    for(const option of $$('[data-opt="'+d.opt+'"]'))option.setAttribute('aria-pressed',String(option===b))
  }
 })
-$('.exit').onclick=()=>panel.close()
+$('.exit').onclick=()=>dismiss(panel)
 panel.addEventListener('click',e=>{
  if(e.target!==panel)return
  const r=panel.getBoundingClientRect()
- if(e.clientX<r.left||e.clientY<r.top||e.clientX>r.right||e.clientY>r.bottom)panel.close()
+ if(e.clientX<r.left||e.clientY<r.top||e.clientX>r.right||e.clientY>r.bottom)dismiss(panel)
 })
-panel.onclose=()=>{menu=null;historyStack.length=0;buttons.clear();paint(still()?0:performance.now());resume()}
+panel.onclose=()=>{endPrint?.();panel.classList.remove('printing','portrait');menu=null;historyStack.length=0;buttons.clear();paint(still()?0:performance.now());resume();updateClock()}
 
 function islandLabels(){
  label(root,t('像素小岛','Pixel island'))
  label($('.scroll-hint'),t('去空岛散步','Walk on the island'))
- label(map,t('点草地行走，用方向键或 WASD 移动，E 互动，Esc 退出移动','Click the grass or move with WASD or arrow keys. E interacts. Escape releases the keyboard.'))
+ label(map,t('点草地行走，用方向键或 WASD 移动，E 互动，F 看鱼，P 拍明信片，Esc 退出移动','Click the grass or move with WASD or arrow keys. E interacts. F makes a fish jump. P takes a postcard. Escape releases the keyboard.'))
+ label(pool,t('看鱼跃出水面','Watch a fish jump'))
  label($('.exit'),t('关闭','Close'))
  label(previousMenu,t('返回','Back'))
  for(const el of $$('[data-isle]'))el.setAttribute('aria-haspopup','dialog')
@@ -2649,10 +3535,12 @@ new IntersectionObserver(([entry])=>{
 },{threshold:[0,.48]}).observe(map)
 document.addEventListener('visibilitychange',updateActivity)
 reduce.addEventListener('change',resize)
-return {audioChanged,heard,islandLabels,resize,still}
+return {setWeather,audioChanged,heard,islandLabels,resize,still}
 }
 
 localise();theme();updateClock();setInterval(updateClock,10000)
+window.addEventListener('pageshow',updateClock)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateClock()})
 $$('[data-art]').forEach(el=>paintTile(el,el.dataset.art))
 refresh()
 isle=mountIsland($('#island'))
